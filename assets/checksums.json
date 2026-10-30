@@ -1,0 +1,40 @@
+{
+  "algorithm": "SHA-256",
+  "files": [
+    {
+      "path": "uploads/四人立绘_风格分案迭代战报.md",
+      "size_bytes": 28033,
+      "sha256": "ace601690e7f7d2228d0abd9a3c7089a9214d0f911159037623d5fe67f23a5f4"
+    },
+    {
+      "path": "uploads/图包.zip",
+      "size_bytes": 24959780,
+      "sha256": "288a47e8343e692cf84643ec70c5961bd96c273d9b795e9920c4e7ef46df4309"
+    },
+    {
+      "path": "uploads/攻壳资料库.zip",
+      "size_bytes": 3842577,
+      "sha256": "499e0185d0c229583c5052a72c4d34283ffd7ede9c9197e45ae37b9d4eef7afd"
+    },
+    {
+      "path": "uploads/终末地立绘图.zip",
+      "size_bytes": 15531899,
+      "sha256": "9c3822335f4db1d9eb6a5b02cf8c8db2180709c5f6399ab3f5665869a617e1c5"
+    },
+    {
+      "path": "uploads/角色概念设计迭代战报.md",
+      "size_bytes": 13077,
+      "sha256": "2617f692ddad2eaac0e5aa669e9ddbdc0cb83e36c5fb4d1c4df703d03ff7fab7"
+    },
+    {
+      "path": "reference-packs/攻壳图文对齐资料包.zip",
+      "size_bytes": 2918299,
+      "sha256": "1b87db35c438217f459a84c6c34525ecc37c80839eb9b2826f113450248faaea"
+    },
+    {
+      "path": "reference-packs/终末地图文对齐资料包.zip",
+      "size_bytes": 15541524,
+      "sha256": "bbed3bec506dbfeecdee1a88665c020f47a7710b63874e544f27ca65f724fb0e"
+    }
+  ]
+}

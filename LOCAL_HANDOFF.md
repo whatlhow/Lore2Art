@@ -47,7 +47,7 @@ python skills/lore2art/scripts/lore.py pack-list
 
 ## 资料包与未完成试作
 
-标准化的终末地图文包有35条／35图；攻壳资料包有14条／14张头像。这些素材在云工作区的 assets/reference-packs/ 和 assets/uploads/ 中保留，尚未同步到 GitHub。首次包含原始资料的推送被自动审批拒绝，素材需要用户明确确认上传范围及目标仓库后再同步；本地克隆目前只包含代码、文档、测试和 Skill 安装包。云端完整提交另保存在 local-full-project-1b0a625 分支，该分支尚未推送。
+标准化的终末地图文包有35条／35图；攻壳资料包有14条／14张头像。用户已明确同意将原始附件、两份历史总结和两套图文资料包上传至 whatlhow/Lore2Art（已说明仓库若公开则文件也公开可下载）。它们保存在 assets/reference-packs/ 和 assets/uploads/，随本次提交同步；克隆后可从本地 UI 直接导入。完整性记录见 assets/checksums.json。仅同步 main，不推送历史云端备份分支。
 
 当前试作需求：原创鲨鱼头杀手，JOJO式张力，正经又滑稽、刻意装酷，背侧45度，中二站姿；背景涂鸦泼溅、撞色与黑白冲击，有电锯人感觉。原则举例不画成剧情。不要套用旧终末地／攻壳库或旧项目 native 版审美。
 

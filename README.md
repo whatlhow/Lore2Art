@@ -12,7 +12,7 @@ python skills/lore2art/start-ui.py --data-dir .lore2art
 
 需要 Python 3.10+；Windows 可使用 `py -3`。在本地客户端中打开克隆出的文件夹，先让 AI 阅读 [LOCAL_HANDOFF.md](LOCAL_HANDOFF.md)。UI 是暂存的功能原型，等待用户提供设计。
 
-可安装的 Skill ZIP 在 [dist/lore2art-skill.zip](dist/lore2art-skill.zip)。本次同步包含代码、文档、测试和安装包；原始附件与图文参考数据暂存于云工作区，等待用户明确确认素材上传范围后再同步。它们不包含在当前克隆中。
+可安装的 Skill ZIP 在 [dist/lore2art-skill.zip](dist/lore2art-skill.zip)。经用户明确确认，原始附件与历史总结保存在 [assets/uploads](assets/uploads/)，已对齐资料包保存在 [assets/reference-packs](assets/reference-packs/)，克隆仓库即可一并取得。可将资料包从本地 UI 的“导入 ZIP”选入；文件校验信息见 [assets/checksums.json](assets/checksums.json)。
 
 ## 安装和使用
 

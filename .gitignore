@@ -1,7 +1,3 @@
 .lore2art/
 __pycache__/
 *.pyc
-
-# Original uploads and image corpora stay local until explicitly approved.
-/assets/uploads/
-/assets/reference-packs/
