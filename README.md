@@ -1,6 +1,6 @@
 # Lore2Art
 
-把“百科图文参考库 → 一句话角色匹配 → 四角色初稿 → 用户定义风格聚类 → 代号／权重配平 → 逐人精修”做成可安装的 Agent Skill。面向 Claude Code 及其他支持 SKILL.md 的宿主，不要求 MCP。
+一套SKill，把“百科图文参考库 → 一句话角色匹配 → 四角色初稿 → 用户定义风格聚类 → 代号／权重配平 → 逐人精修”做成可安装的 Agent Skill。面向 Claude Code 及其他支持 SKILL.md 的宿主，不要求 MCP。
 
 ## 从 GitHub 接续
 
