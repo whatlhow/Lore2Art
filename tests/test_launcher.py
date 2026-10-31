@@ -1,9 +1,10 @@
 import json
 from pathlib import Path
-import select
+import queue
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from urllib.request import ProxyHandler, build_opener
 from test_import_xlsx import SCRIPTS
@@ -21,10 +22,11 @@ class LauncherTests(unittest.TestCase):
 
             def run_service():
                 proc = subprocess.Popen([sys.executable, str(launcher), '--data-dir', str(root), '--port', '0', '--no-browser'],
-                                        cwd='/tmp', stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                                        cwd=tempfile.gettempdir(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
                 try:
-                    self.assertTrue(select.select([proc.stdout], [], [], 8)[0])
-                    line = proc.stdout.readline()
+                    ready = queue.Queue()
+                    threading.Thread(target=lambda: ready.put(proc.stdout.readline()), daemon=True).start()
+                    line = ready.get(timeout=8)
                     self.assertIn('listening on port', line)
                     port = int(line.split()[-1])
                     opener = build_opener(ProxyHandler({}))
@@ -43,12 +45,12 @@ class LauncherTests(unittest.TestCase):
                 lib.db.close()
             pack_file = root / 'sample.zip'
             pack_file.write_bytes(dataset())
-            imported = subprocess.run([sys.executable, str(cli), '--db', str(db), 'pack-import', str(pack_file)], cwd='/tmp', capture_output=True, text=True, check=True)
+            imported = subprocess.run([sys.executable, str(cli), '--db', str(db), 'pack-import', str(pack_file)], cwd=tempfile.gettempdir(), capture_output=True, text=True, check=True)
             self.assertEqual(json.loads(imported.stdout)['status'], 'indexed')
             second = run_service()
             self.assertFalse(any(s['id'] == 'wikipedia-zh' for s in second['sources']))
             self.assertEqual(len(second['packs']), 1)
-            listed = subprocess.run([sys.executable, str(cli), '--db', str(db), 'pack-list'], cwd='/tmp', capture_output=True, text=True, check=True)
+            listed = subprocess.run([sys.executable, str(cli), '--db', str(db), 'pack-list'], cwd=tempfile.gettempdir(), capture_output=True, text=True, check=True)
             pid = json.loads(listed.stdout)[0]['id']
-            info = subprocess.run([sys.executable, str(cli), '--db', str(db), 'pack-info', pid], cwd='/tmp', capture_output=True, text=True, check=True)
+            info = subprocess.run([sys.executable, str(cli), '--db', str(db), 'pack-info', pid], cwd=tempfile.gettempdir(), capture_output=True, text=True, check=True)
             self.assertEqual(json.loads(info.stdout)['references'][0]['title'], '角色A')

@@ -1,9 +1,10 @@
 import json
 from pathlib import Path
-import select
+import queue
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener, ProxyHandler
@@ -19,9 +20,9 @@ class HttpTests(unittest.TestCase):
             proc = subprocess.Popen([sys.executable, str(SCRIPT), '--db', db, 'serve', '--port', '0'],
                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             try:
-                if not select.select([proc.stdout], [], [], 8)[0]:
-                    self.fail('HTTP server did not start')
-                line = proc.stdout.readline()
+                ready = queue.Queue()
+                threading.Thread(target=lambda: ready.put(proc.stdout.readline()), daemon=True).start()
+                line = ready.get(timeout=8)
                 self.assertIn('listening on port', line)
                 port = int(line.split()[-1])
                 base = f'http://127.0.0.1:{port}'
@@ -36,10 +37,17 @@ class HttpTests(unittest.TestCase):
 
                 with request('/') as r:
                     body = r.read().decode()
-                    self.assertIn('百科源管理', body)
-                    self.assertIn('资料包资产', body)
-                with request('/api/source', {'id': 'owned', 'name': '自有素材', 'kind': 'manual', 'enabled': True}) as r:
+                    self.assertTrue('项目来源' in body)
+                    self.assertIn('基础资料库', body)
+                with request('/icons.svg') as r:
+                    self.assertEqual(r.headers['Content-Type'],'image/svg+xml')
+                    self.assertTrue('id="file-zip"' in r.read().decode())
+                with request('/api/source', {'id': 'owned', 'name': '自有素材', 'kind': 'manual', 'enabled': True, 'text_priority': 1, 'image_priority': None}) as r:
                     self.assertTrue(json.load(r)['enabled'])
+                with request('/api/state') as r:
+                    state=json.load(r)
+                    self.assertEqual(state['source_plan']['text'][0]['id'],'owned')
+                    self.assertFalse(any(s['id']=='owned' for s in state['source_plan']['image']))
                 with request('/api/import', {'id': 'REF-http', 'source_id': 'owned', 'title': '虎头人船员', 'text': '人工资料', 'images': []}) as r:
                     self.assertEqual(json.load(r)['version'], 1)
                 images = Path(tmp) / 'images'
@@ -72,6 +80,39 @@ class HttpTests(unittest.TestCase):
                     self.assertFalse(any(s['id'] == 'owned' for s in state['sources']))
                 result = subprocess.run([sys.executable, str(SCRIPT), '--db', db, 'refs', '--query', '虎头人'], check=True, capture_output=True, text=True)
                 self.assertEqual(json.loads(result.stdout)[0]['id'], 'REF-http')
+                from test_packs import dataset
+                upload=Request(base+'/api/pack-upload',data=dataset(),headers={'Content-Type':'application/zip','X-Pack-Name':'fixture.zip'})
+                with opener.open(upload,timeout=5) as r:
+                    pid=json.load(r)['id']
+                with request('/api/pack-favorite',{'id':pid,'favorite':True}) as r:
+                    self.assertTrue(json.load(r)['favorite'])
+                with request('/api/reference-plan',{'foundation_pack_ids':[pid],'expected_revision':0}) as r:
+                    self.assertEqual(json.load(r)['revision'],1)
+                with request('/api/catalog') as r:
+                    catalog=json.load(r)
+                    self.assertTrue(catalog['packs'][0]['favorite'])
+                    self.assertEqual(catalog['reference_plan']['foundation_pack_ids'],[pid])
+                with self.assertRaises(HTTPError) as error:
+                    request('/api/reference-plan',{'foundation_pack_ids':[],'expected_revision':0})
+                self.assertEqual(error.exception.code,400)
+                with request('/api/reference-plan') as r:
+                    self.assertEqual(json.load(r)['foundation_pack_ids'],[pid])
+                with request('/api/pack-role',{'id':pid,'role':'active','expected_revision':1}) as r:
+                    plan=json.load(r)
+                    self.assertEqual(plan['active_pack_ids'],[pid])
+                    self.assertEqual(plan['foundation_pack_ids'],[])
+                with request('/api/pack-role',{'id':pid,'role':'foundation','expected_revision':2}) as r:
+                    self.assertEqual(json.load(r)['active_pack_ids'],[])
+                result=subprocess.run([sys.executable,str(SCRIPT),'--db',db,'reference-plan'],check=True,capture_output=True,text=True)
+                self.assertEqual(json.loads(result.stdout)['foundation_pack_ids'],[pid])
+                with request('/api/source',{'id':'historical','name':'历史来源','kind':'manual','enabled':True}) as r:json.load(r)
+                with request('/api/project-create',{'id':'new-project','title':'新回声角色','source_ids':['manual'],'active_pack_ids':[pid]}) as r:
+                    self.assertEqual(json.load(r)['id'],'new-project')
+                with request('/api/state') as r:
+                    state=json.load(r)
+                    self.assertEqual(state['current_project']['title'],'新回声角色')
+                    self.assertFalse(next(s for s in state['sources'] if s['id']=='historical')['project_enabled'])
+                    self.assertEqual([s['id'] for s in state['source_plan']['text']],['manual'])
             finally:
                 proc.terminate()
                 proc.communicate(timeout=5)

@@ -8,9 +8,11 @@ import re
 import sqlite3
 import stat
 import zipfile
+from datetime import datetime, timezone
+from artists import Artists
 
-MAX_UPLOAD = 64 * 1024 * 1024
-MAX_EXPANDED = 256 * 1024 * 1024
+MAX_UPLOAD = 256 * 1024 * 1024
+MAX_EXPANDED = 512 * 1024 * 1024
 
 
 def safe_member(name):
@@ -22,16 +24,101 @@ def safe_member(name):
 
 class Packs:
     def __init__(self, lib):
+        self.lib=lib
         self.db = lib.db
         self.root = lib.path.parent / 'packs'
         self.db.execute('''CREATE TABLE IF NOT EXISTS packs (
             id TEXT PRIMARY KEY, name TEXT NOT NULL, tags TEXT NOT NULL,
             summary TEXT NOT NULL, index_json TEXT NOT NULL)''')
+        columns = {r[1] for r in self.db.execute('PRAGMA table_info(packs)')}
+        if 'favorite' not in columns:
+            self.db.execute('ALTER TABLE packs ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0')
+        if 'face_profile' not in columns:
+            self.db.execute("ALTER TABLE packs ADD COLUMN face_profile TEXT NOT NULL DEFAULT '{}'")
+        self.db.execute('''CREATE TABLE IF NOT EXISTS reference_policy (
+            id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL,
+            foundation_ids TEXT NOT NULL, updated_at TEXT)''')
+        self.db.execute("INSERT OR IGNORE INTO reference_policy(id,revision,foundation_ids,updated_at) VALUES(1,0,'[]',NULL)")
+        policy_columns={r[1] for r in self.db.execute('PRAGMA table_info(reference_policy)')}
+        if 'active_ids' not in policy_columns:
+            self.db.execute("ALTER TABLE reference_policy ADD COLUMN active_ids TEXT NOT NULL DEFAULT '[]'")
         self.db.commit()
+        self.artists=Artists(self.db)
 
     def list(self):
-        return [dict(json.loads(summary), id=pid, name=name, tags=json.loads(tags))
-                for pid, name, tags, summary in self.db.execute('SELECT id,name,tags,summary FROM packs ORDER BY rowid DESC')]
+        result=[]
+        for pid,name,tags,summary,favorite,face in self.db.execute('SELECT id,name,tags,summary,favorite,face_profile FROM packs ORDER BY rowid DESC'):
+            artists=self.artists.for_pack(pid)
+            result.append(dict(json.loads(summary),id=pid,name=name,tags=self.artists.tags(json.loads(tags),artists),artists=artists,favorite=bool(favorite),face_profile=json.loads(face)))
+        return result
+
+    def reference_plan(self):
+        revision, raw, updated, active = self.db.execute('SELECT revision,foundation_ids,updated_at,active_ids FROM reference_policy WHERE id=1').fetchone()
+        catalog = {p['id']: p for p in self.list()}
+        def resolve(ids):
+            selected=[]
+            for pid in ids:
+                if pid in catalog:
+                    p=catalog[pid]
+                    selected.append({k:p[k] for k in ('id','name','status','record_count','image_count','source_ids','artists')})
+                    selected[-1]['archive_path']=str((self.root/pid/'original.zip').resolve())
+            return selected
+        selected=resolve(json.loads(raw));current=resolve(json.loads(active))
+        context=self.lib.projects().context()
+        return {'revision': revision, 'updated_at': updated, 'mode': 'gap-only','project':context,
+                'active_pack_ids':[p['id'] for p in current],'active_libraries':current,
+                'foundation_pack_ids': [p['id'] for p in selected], 'foundation_libraries': selected,
+                'routing': '先查高权重库；必要资料或实际效果不足时，按此顺序定向补缺。局部采用，主目标决定整体画法。'}
+
+    def set_selection(self,active_ids,ids,expected_revision,sync_project=True):
+        for value in (active_ids,ids):
+            if not isinstance(value,list) or len(value)>50 or any(not isinstance(pid,str) for pid in value) or len(set(value))!=len(value):
+                raise ValueError('资料库需为最多50个不同资料包ID组成的列表')
+        if set(active_ids)&set(ids):raise ValueError('同一个库不能同时为当前库和基础库')
+        if type(expected_revision) is not int:
+            raise ValueError('需要当前基础库设置版本')
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            revision, old, old_active = self.db.execute('SELECT revision,foundation_ids,active_ids FROM reference_policy WHERE id=1').fetchone()
+            if revision != expected_revision:
+                raise ValueError('基础库已在其他窗口修改，请刷新后重试')
+            valid = {r[0] for r in self.db.execute('SELECT id FROM packs')}
+            if any(pid not in valid for pid in [*ids,*active_ids]):
+                raise ValueError('基础库包含不存在或已移除的资料包')
+            if ids != json.loads(old) or active_ids != json.loads(old_active):
+                self.db.execute('UPDATE reference_policy SET revision=?,foundation_ids=?,active_ids=?,updated_at=? WHERE id=1',
+                                (revision+1,json.dumps(ids),json.dumps(active_ids),datetime.now(timezone.utc).isoformat()))
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+        if sync_project:
+            project=self.lib.projects().active()
+            if project:self.lib.projects().save(dict(project,active_pack_ids=active_ids,foundation_pack_ids=ids))
+        return self.reference_plan()
+
+    def set_foundations(self,ids,expected_revision):
+        active=self.reference_plan()['active_pack_ids']
+        return self.set_selection([i for i in active if i not in ids],ids,expected_revision)
+
+    def set_role(self,pid,role,expected_revision):
+        if role not in ('active','foundation','inactive'):raise ValueError('无效的资料库用途')
+        self.info(pid)
+        plan=self.reference_plan()
+        active=[i for i in plan['active_pack_ids'] if i!=pid]
+        foundation=[i for i in plan['foundation_pack_ids'] if i!=pid]
+        if role=='active':active.append(pid)
+        if role=='foundation':foundation.append(pid)
+        return self.set_selection(active,foundation,expected_revision)
+
+    def set_favorite(self, pid, favorite):
+        if type(favorite) is not bool:
+            raise ValueError('收藏状态需要布尔值')
+        with self.db:
+            changed = self.db.execute('UPDATE packs SET favorite=? WHERE id=?', (int(favorite),pid))
+            if not changed.rowcount:
+                raise ValueError('资料包不存在')
+        return self.info(pid)
 
     def info(self, pid):
         result = next((p for p in self.list() if p['id'] == pid), None)
@@ -44,26 +131,37 @@ class Packs:
         self.info(pid)
         return self.root / pid / 'original.zip'
 
-    def update(self, pid, name, tags):
+    def update(self, pid, name, tags, face_profile=None):
         self.info(pid)
         if not isinstance(name, str) or not name.strip() or len(name) > 200:
             raise ValueError('资料包名称需为 1–200 个字符')
         if not isinstance(tags, list) or len(tags) > 40 or any(not isinstance(t, str) or not t.strip() or len(t) > 80 for t in tags):
             raise ValueError('标签需为最多40个非空短文本')
         tags = list(dict.fromkeys(t.strip() for t in tags))
+        if face_profile is not None:
+            keys={'features','bone_structure','coloring','lighting'}
+            if not isinstance(face_profile,dict) or set(face_profile)-keys or any(not isinstance(v,str) or len(v)>5000 for v in face_profile.values()):
+                raise ValueError('面部资料需包含五官、骨相、上色、光影四类短文本')
+            self.db.execute('UPDATE packs SET face_profile=? WHERE id=?',(json.dumps(face_profile,ensure_ascii=False),pid))
         self.db.execute('UPDATE packs SET name=?,tags=? WHERE id=?', (name.strip(), json.dumps(tags, ensure_ascii=False), pid))
         self.db.commit()
         return self.info(pid)
 
     def remove(self, pid):
         self.info(pid)
-        self.db.execute('DELETE FROM packs WHERE id=?', (pid,))
-        self.db.commit()
+        with self.db:
+            row = self.db.execute('SELECT revision,foundation_ids,active_ids FROM reference_policy WHERE id=1').fetchone()
+            ids = json.loads(row[1])
+            active=json.loads(row[2])
+            if pid in ids or pid in active:
+                self.db.execute('UPDATE reference_policy SET revision=?,foundation_ids=?,active_ids=?,updated_at=? WHERE id=1',
+                                (row[0]+1,json.dumps([i for i in ids if i!=pid]),json.dumps([i for i in active if i!=pid]),datetime.now(timezone.utc).isoformat()))
+            self.db.execute('DELETE FROM packs WHERE id=?', (pid,))
         return {'removed': pid, 'original_retained': True}
 
     def import_zip(self, data, name):
         if not 0 < len(data) <= MAX_UPLOAD:
-            raise ValueError('ZIP 大小需在 1 字节到 64 MiB 之间')
+            raise ValueError('ZIP 大小需在 1 字节到 256 MiB 之间')
         pid = 'PACK-' + hashlib.sha256(data).hexdigest()
         if self.db.execute('SELECT 1 FROM packs WHERE id=?', (pid,)).fetchone():
             return dict(self.info(pid), duplicate=True)
@@ -141,8 +239,17 @@ class Packs:
                     raw_tags = catalog.get('tags', [])
                     if isinstance(raw_tags, list):
                         tags = list(dict.fromkeys(t.strip()[:80] for t in raw_tags[:40] if isinstance(t, str) and t.strip()))
-        self.db.execute('INSERT INTO packs VALUES(?,?,?,?,?)', (pid, display_name, json.dumps(tags, ensure_ascii=False), json.dumps(summary, ensure_ascii=False), json.dumps(refs, ensure_ascii=False)))
+        self.db.execute('INSERT INTO packs(id,name,tags,summary,index_json) VALUES(?,?,?,?,?)', (pid, display_name, json.dumps(tags, ensure_ascii=False), json.dumps(summary, ensure_ascii=False), json.dumps(refs, ensure_ascii=False)))
         self.db.commit()
+        if 'catalog' in locals() and isinstance(catalog,dict) and catalog.get('format_version')==1:
+            if isinstance(catalog.get('face_profile'),dict):self.update(pid,display_name,tags,catalog['face_profile'])
+            artist_rows=catalog.get('artists',[])
+            links=catalog.get('artist_links',[])
+            if isinstance(artist_rows,list) and isinstance(links,list):
+                for artist in artist_rows[:50]:
+                    if isinstance(artist,dict):
+                        link=next((x for x in links if isinstance(x,dict) and x.get('artist_id')==artist.get('id')),None)
+                        if link:self.artists.link(pid,artist,link.get('role','角色设计／主要原画'),link.get('scope','资料包主画风'))
         return self.info(pid)
 
     def import_folder(self, files, name):
@@ -160,7 +267,7 @@ class Packs:
                 content = base64.b64decode(item['data'], validate=True)
                 total += len(content)
                 if total > MAX_UPLOAD:
-                    raise ValueError('文件夹原始文件总量超过64 MiB')
+                    raise ValueError('文件夹原始文件总量超过256 MiB')
                 # Fixed timestamp makes repeated folder imports deduplicate.
                 info = zipfile.ZipInfo(path, date_time=(1980, 1, 1, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
@@ -184,5 +291,7 @@ class Packs:
             for item in original.infolist():
                 if item.filename != 'lore2art-catalog.json':
                     out.writestr(item, original.read(item.filename))
-            out.writestr('lore2art-catalog.json', json.dumps({'format_version': 1, 'name': pack['name'], 'tags': pack['tags']}, ensure_ascii=False, indent=2))
+            artists=[{k:v for k,v in a.items() if k not in ('role','scope')} for a in pack['artists']]
+            links=[{k:a[k] for k in ('role','scope')}|{'artist_id':a['id']} for a in pack['artists']]
+            out.writestr('lore2art-catalog.json', json.dumps({'format_version':1,'name':pack['name'],'tags':pack['tags'],'artists':artists,'artist_links':links,'face_profile':pack['face_profile']},ensure_ascii=False,indent=2))
         return stream.getvalue()

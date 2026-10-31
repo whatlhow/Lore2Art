@@ -82,7 +82,20 @@ class Library:
           ref_id TEXT NOT NULL, version INTEGER NOT NULL, url TEXT NOT NULL,
           hash TEXT NOT NULL, path TEXT NOT NULL, downloaded_at TEXT NOT NULL,
           PRIMARY KEY(ref_id,version,url));
+        CREATE TABLE IF NOT EXISTS source_reviews (
+          source_id TEXT NOT NULL, version INTEGER NOT NULL, body TEXT NOT NULL,
+          PRIMARY KEY(source_id,version));
         ''')
+        # Additive migration: preserve existing source choices and reference data.
+        columns = {r[1] for r in self.db.execute('PRAGMA table_info(sources)')}
+        for name in ('text_priority', 'image_priority'):
+            if name not in columns:
+                self.db.execute(f'ALTER TABLE sources ADD COLUMN {name} INTEGER DEFAULT 100')
+        for name, declaration in (('user_provided','INTEGER NOT NULL DEFAULT 0'),
+                                  ('provided_url',"TEXT NOT NULL DEFAULT ''"),('notes',"TEXT NOT NULL DEFAULT ''")):
+            if name not in columns:
+                self.db.execute(f'ALTER TABLE sources ADD COLUMN {name} {declaration}')
+        self.db.commit()
 
     def init(self):
         templates = [
@@ -92,13 +105,73 @@ class Library:
             ('endfield', '终末地 Wiki（请选择具体站点／API）', 'mediawiki', '', 0),
             ('starrail', '星穹铁道 Wiki（请选择具体站点／API）', 'mediawiki', '', 0),
         ]
-        self.db.executemany('INSERT OR IGNORE INTO sources VALUES(?,?,?,?,?)', templates)
+        self.db.executemany('INSERT OR IGNORE INTO sources(id,name,kind,endpoint,enabled) VALUES(?,?,?,?,?)', templates)
         self.db.commit()
         return self.sources()
 
     def sources(self):
-        return [dict(zip(('id', 'name', 'kind', 'endpoint', 'enabled'), row))
-                for row in self.db.execute('SELECT * FROM sources ORDER BY id')]
+        result=[dict(zip(('id', 'name', 'kind', 'endpoint', 'enabled', 'text_priority', 'image_priority','user_provided','provided_url','notes'), row))
+                for row in self.db.execute('SELECT id,name,kind,endpoint,enabled,text_priority,image_priority,user_provided,provided_url,notes FROM sources ORDER BY id')]
+        project=self.projects().active()
+        for s in result:s['project_enabled']=s['id'] in project['source_ids'] if project else bool(s['enabled'])
+        return result
+
+    def projects(self):
+        if not hasattr(self,'_projects'):
+            from projects import Projects
+            self._projects=Projects(self)
+        return self._projects
+
+    def reorder_source(self, purpose, sid, before_id=None, action='before'):
+        if purpose not in ('text','image') or action not in ('before','top','up','down'):
+            raise ValueError('无效的来源排序操作')
+        key=purpose+'_priority'
+        project=self.projects().active()
+        items=self.source_plan(purpose) if project else sorted((s for s in self.sources() if s[key] is not None),key=lambda s:(s[key],s['id']))
+        ids=[s['id'] for s in items]
+        if sid not in ids:
+            raise ValueError('该来源未用于当前用途；请先在设置中启用此用途')
+        if before_id is not None and before_id not in ids:
+            raise ValueError('目标来源不存在或未用于当前用途')
+        index=ids.index(sid)
+        if action=='up':
+            if index:ids[index-1],ids[index]=ids[index],ids[index-1]
+        elif action=='down':
+            if index+1<len(ids):ids[index+1],ids[index]=ids[index],ids[index+1]
+        elif action=='top':ids.remove(sid);ids.insert(0,sid)
+        elif before_id!=sid:
+            ids.remove(sid);ids.insert(ids.index(before_id) if before_id is not None else len(ids),sid)
+        if len(ids)>999:raise ValueError('来源数量超过排序范围')
+        if project:self.projects().order_sources(purpose,ids)
+        else:
+            with self.db:self.db.executemany(f'UPDATE sources SET {key}=? WHERE id=?',[(i+1,k) for i,k in enumerate(ids)])
+        return self.sources()
+
+    def source_reviews(self, sid):
+        return [json.loads(row[0]) for row in self.db.execute(
+            'SELECT body FROM source_reviews WHERE source_id=? ORDER BY version DESC',(sid,))]
+
+    def save_source_review(self, sid, body):
+        self.source(sid,active=False)
+        if not body.get('page_url') or not isinstance(body.get('findings'),dict):
+            raise ValueError('来源总结需要page_url和findings对象')
+        self.db.execute('BEGIN IMMEDIATE')
+        try:
+            version=self.db.execute('SELECT COALESCE(MAX(version),0)+1 FROM source_reviews WHERE source_id=?',(sid,)).fetchone()[0]
+            review=dict(body,source_id=sid,version=version,created_at=stamp())
+            self.db.execute('INSERT INTO source_reviews VALUES(?,?,?)',(sid,version,dump(review)))
+            self.db.commit()
+            return review
+        except Exception:
+            self.db.rollback();raise
+
+    def source_plan(self, purpose):
+        if purpose not in ('text', 'image'):
+            raise ValueError('来源用途需要 text 或 image')
+        key = purpose + '_priority'
+        project=self.projects().active();order={sid:i for i,sid in enumerate(project.get('source_order',{}).get(purpose,[]))} if project else {}
+        return sorted((s for s in self.sources() if s['enabled'] and s['project_enabled'] and s[key] is not None),
+                      key=lambda s:(0,order[s['id']]) if s['id'] in order else (1,s[key],s['id']))
 
     def source(self, sid, active=True):
         s = next((s for s in self.sources() if s['id'] == sid), None)
@@ -106,6 +179,8 @@ class Library:
             raise ValueError('源不存在: ' + sid)
         if active and not s['enabled']:
             raise ValueError('源已停用: ' + sid)
+        if active and not s['project_enabled']:
+            raise ValueError('当前创作项目未选用该来源: '+sid)
         return s
 
     def set_source(self, s):
@@ -120,8 +195,28 @@ class Library:
                 raise ValueError('API 端点需要不带查询、凭据的 HTTPS 地址')
         if s.get('enabled') and s['kind'] in ('mediawiki', 'public-web') and not endpoint:
             raise ValueError('启用前请设置实际 MediaWiki API 地址')
-        self.db.execute('INSERT INTO sources VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,kind=excluded.kind,endpoint=excluded.endpoint,enabled=excluded.enabled',
-                        (s['id'], s['name'], s['kind'], endpoint, int(bool(s.get('enabled')))))
+        old = next((v for v in self.sources() if v['id'] == s['id']), {})
+        user_provided=int(bool(s.get('user_provided',old.get('user_provided',False))))
+        provided_url=s.get('provided_url',old.get('provided_url',''))
+        notes=s.get('notes',old.get('notes',''))
+        if not isinstance(provided_url,str) or not isinstance(notes,str):
+            raise ValueError('用户提供网址及备注需为文本')
+        if provided_url:
+            parsed=urlsplit(provided_url)
+            if parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password:
+                raise ValueError('用户提供网址需要公开HTTPS地址')
+        priorities = []
+        for key in ('text_priority', 'image_priority'):
+            value = s.get(key, old.get(key, 100))
+            if value is not None and (type(value) is not int or not 1 <= value <= 999):
+                raise ValueError('来源优先级需为1至999的整数；null表示不用作该用途')
+            priorities.append(value)
+        self.db.execute('''INSERT INTO sources(id,name,kind,endpoint,enabled,text_priority,image_priority,user_provided,provided_url,notes)
+                        VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,kind=excluded.kind,
+                        endpoint=excluded.endpoint,enabled=excluded.enabled,text_priority=excluded.text_priority,
+                        image_priority=excluded.image_priority,user_provided=excluded.user_provided,
+                        provided_url=excluded.provided_url,notes=excluded.notes''',
+                        (s['id'], s['name'], s['kind'], endpoint, int(bool(s.get('enabled'))), *priorities,user_provided,provided_url,notes))
         self.db.commit()
         return self.source(s['id'], active=False)
 
@@ -150,7 +245,19 @@ class Library:
         if not isinstance(link.get('version'), int) or isinstance(link['version'], bool):
             raise ValueError('参考必须固定整数版本')
         ref = self.get('ref', link['ref_id'], link['version'])
-        self.source(ref['source_id'])
+        self.reference_source(ref)
+
+    def reference_source(self, ref):
+        """Selected local packs permit their indexed references, not network access."""
+        try:
+            return self.source(ref['source_id'])
+        except ValueError:
+            from packs import Packs
+            packs=Packs(self);plan=packs.reference_plan()
+            for pid in plan['active_pack_ids']+plan['foundation_pack_ids']:
+                if any(r['id']==ref['id'] and r.get('source_id')==ref['source_id'] for r in packs.info(pid)['references']):
+                    return {'id':ref['source_id'],'local_pack_id':pid}
+            raise
 
     def save(self, kind, body):
         body = dict(body)
@@ -159,7 +266,7 @@ class Library:
         if not isinstance(body.get('id'), str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,120}', body['id']):
             raise ValueError('记录需要稳定的 ASCII ID')
         if kind == 'ref':
-            self.source(body['source_id'])
+            self.reference_source(body)
             if not body.get('title') or not isinstance(body.get('text'), str):
                 raise ValueError('条目需要 title 和 text')
             if not isinstance(body.get('images', []), list):
@@ -170,6 +277,8 @@ class Library:
             for link in body['members']:
                 self.check_ref(link)
         elif kind == 'recipe':
+            project=self.projects().active()
+            if project and not body.get('project_id'):body['project_id']=project['id']
             if not body.get('characters') or not body.get('references'):
                 raise ValueError('配方需要非空 characters 和 references')
             for link in body['references']:
@@ -186,6 +295,16 @@ class Library:
                     self.check_ref(member)
             if mix and not math.isclose(sum(p['weight'] for p in mix), 1, abs_tol=1e-6):
                 raise ValueError('风格权重之和必须为 1')
+            if body.get('status') == 'ready-to-generate':
+                from packs import Packs
+                plan = Packs(self).reference_plan()
+                if 'reference_plan' in body and (not isinstance(body['reference_plan'],dict) or body['reference_plan'].get('revision') != plan['revision']):
+                    raise ValueError('UI基础库设置已改变，请读取reference-plan并重新核对配方')
+                from matching import recipe_issues
+                issues = recipe_issues(self, body)
+                if issues:
+                    raise ValueError('生成前检查未通过: ' + '；'.join(issues))
+                body['reference_plan'] = plan
         else:
             raise ValueError('未知记录类型')
         digest = hashlib.sha256(dump(body).encode()).hexdigest()
@@ -264,8 +383,10 @@ class Library:
 
 
 def serve(path, port):
-    html = Path(__file__).with_name('ui.html').read_bytes()
-
+    def catalog(lib,packs):
+        return {'packs':packs.list(),'reference_plan':packs.reference_plan(),'sources':lib.sources(),
+                'source_plan':{p:lib.source_plan(p) for p in ('text','image')},
+                'current_project':lib.projects().context(),'projects':lib.projects().summaries()}
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *_):
             pass
@@ -290,13 +411,27 @@ def serve(path, port):
                 return self.reply(403, {'error': '仅接受本地同源请求'})
             route = urlsplit(self.path).path
             if route == '/':
-                return self.reply(200, html, 'text/html; charset=utf-8')
+                return self.reply(200, Path(__file__).with_name('ui.html').read_bytes(), 'text/html; charset=utf-8')
+            if route == '/icons.svg':
+                return self.reply(200,Path(__file__).with_name('icons').joinpath('phosphor-regular.svg').read_bytes(),'image/svg+xml')
             lib = Library(path)
             try:
                 from packs import Packs
                 packs = Packs(lib)
                 if route == '/api/state':
-                    self.reply(200, {'sources': lib.sources(), 'packs': packs.list(), 'references': lib.records('ref'), 'styles': lib.records('style'), 'recipes': lib.records('recipe')})
+                    current=lib.projects().active()
+                    self.reply(200,dict(catalog(lib,packs),source_reviews={s['id']:lib.source_reviews(s['id'])[:1] for s in lib.sources()},
+                        references=[r for r in lib.records('ref') if not current or r['source_id'] in current['source_ids']],
+                        styles=lib.records('style'),recipes=[r for r in lib.records('recipe') if not current or r.get('project_id')==current['id']]))
+                elif route == '/api/reference-plan':
+                    self.reply(200, packs.reference_plan())
+                elif route == '/api/catalog':
+                    self.reply(200,catalog(lib,packs))
+                elif route == '/api/project':
+                    self.reply(200,lib.projects().get(parse_qs(urlsplit(self.path).query)['id'][0]))
+                elif route == '/api/project-image':
+                    q=parse_qs(urlsplit(self.path).query);content,suffix=lib.projects().image(q['id'][0],q['sha'][0])
+                    self.reply(200,content,mimetypes.guess_type('image'+suffix)[0] or 'image/png')
                 elif route in ('/api/pack', '/api/pack-download', '/api/pack-image'):
                     q = parse_qs(urlsplit(self.path).query)
                     pid = q['id'][0]
@@ -337,7 +472,7 @@ def serve(path, port):
                 packs = Packs(lib)
                 route = urlsplit(self.path).path
                 length = int(self.headers.get('Content-Length', 0))
-                limit = MAX_UPLOAD if route == '/api/pack-upload' else 96 * 1024 * 1024 if route == '/api/pack-folder' else 2_000_000
+                limit = MAX_UPLOAD if route == '/api/pack-upload' else 384 * 1024 * 1024 if route == '/api/pack-folder' else 2_000_000
                 if not 0 < length <= limit:
                     raise ValueError('请求大小无效')
                 if route == '/api/pack-upload':
@@ -345,6 +480,20 @@ def serve(path, port):
                 data = json.loads(self.rfile.read(length))
                 if route == '/api/source':
                     result = lib.set_source(data)
+                    if lib.projects().active() and data.get('enabled'):lib.projects().set_source(data['id'],True)
+                elif route == '/api/project-source':
+                    if data['enabled']:
+                        source=lib.source(data['source_id'],active=False)
+                        if not source['enabled'] and (source['kind']=='manual' or source['endpoint']):lib.set_source(dict(source,enabled=True))
+                    result=lib.projects().set_source(data['source_id'],data['enabled'])
+                elif route == '/api/project-activate':
+                    result=lib.projects().activate(data['id'])
+                elif route == '/api/project-create':
+                    lib.projects().create(data);result=lib.projects().activate(data['id'])
+                elif route == '/api/project-temp-library':
+                    result=lib.projects().temporary_library(data['id'])
+                elif route == '/api/source-order':
+                    result = lib.reorder_source(data['purpose'],data['source_id'],data.get('before_id'),data.get('action','before'))
                 elif route == '/api/delete-source':
                     result = lib.delete_source(data['id'])
                 elif route == '/api/import':
@@ -356,7 +505,16 @@ def serve(path, port):
                 elif route == '/api/pack-folder':
                     result = packs.import_folder(data['files'], data.get('name', '文件夹资料包'))
                 elif route == '/api/pack-edit':
-                    result = packs.update(data['id'], data['name'], data.get('tags', []))
+                    result = packs.update(data['id'],data['name'],data.get('tags',[]),data.get('face_profile'))
+                elif route == '/api/pack-favorite':
+                    result = packs.set_favorite(data['id'], data['favorite'])
+                elif route == '/api/reference-plan':
+                    if 'active_pack_ids' in data:
+                        result=packs.set_selection(data['active_pack_ids'],data['foundation_pack_ids'],data['expected_revision'])
+                    else:
+                        result=packs.set_foundations(data['foundation_pack_ids'], data['expected_revision'])
+                elif route == '/api/pack-role':
+                    result=packs.set_role(data['id'],data['role'],data['expected_revision'])
                 elif route == '/api/pack-remove':
                     result = packs.remove(data['id'])
                 else:
@@ -375,7 +533,7 @@ def serve(path, port):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--db', default='.lore2art/library.sqlite')
-    parser.add_argument('command', choices=['init', 'sources', 'set-source', 'delete-source', 'search', 'ingest', 'import-ref', 'refs', 'get', 'download', 'save-style', 'styles', 'save-recipe', 'recipes', 'serve', 'pack-list', 'pack-info', 'pack-import'])
+    parser.add_argument('command', choices=['init','sources','source-plan','set-source','source-reviews','review-source','delete-source','search','ingest','import-ref','refs','get','download','save-style','styles','check-recipe','save-recipe','recipes','serve','pack-list','pack-info','pack-import','reference-plan','project-start','project-list','project-context','record-generation'])
     parser.add_argument('args', nargs='*')
     parser.add_argument('--query', default='')
     parser.add_argument('--port', type=int, default=8765)
@@ -389,10 +547,29 @@ def main():
             result = lib.init()
         elif a.command == 'sources':
             result = lib.sources()
+        elif a.command == 'source-plan':
+            result = lib.source_plan(a.args[0])
+        elif a.command == 'reference-plan':
+            from packs import Packs
+            result = Packs(lib).reference_plan()
+        elif a.command == 'project-start':
+            body=json.loads(Path(a.args[0]).read_text(encoding='utf-8'));lib.projects().create(body);result=lib.projects().activate(body['id'])
+        elif a.command == 'project-list':result=lib.projects().summaries()
+        elif a.command == 'project-context':result=lib.projects().context()
+        elif a.command == 'record-generation':
+            body=json.loads(Path(a.args[0]).read_text(encoding='utf-8'));result=lib.projects().record_event(body['project_id'],body)
+        elif a.command == 'source-reviews':
+            result = lib.source_reviews(a.args[0])
+        elif a.command == 'review-source':
+            result = lib.save_source_review(a.args[0],json.loads(Path(a.args[1]).read_text(encoding='utf-8')))
         elif a.command == 'set-source':
             result = lib.set_source(json.loads(Path(a.args[0]).read_text()))
         elif a.command == 'delete-source':
             result = lib.delete_source(a.args[0])
+        elif a.command == 'check-recipe':
+            from matching import recipe_issues
+            issues = recipe_issues(lib, json.loads(Path(a.args[0]).read_text(encoding='utf-8')))
+            result = {'ready': not issues, 'issues': issues}
         elif a.command == 'search':
             result = lib.search(*a.args)
         elif a.command == 'ingest':
@@ -422,7 +599,7 @@ def main():
         return 1
     finally:
         lib.db.close()
-    return 0
+    return 1 if a.command == 'check-recipe' and not result['ready'] else 0
 
 
 if __name__ == '__main__':

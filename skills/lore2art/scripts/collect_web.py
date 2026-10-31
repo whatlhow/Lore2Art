@@ -114,12 +114,23 @@ def ingest(lib, sid, url):
         raise ValueError('公开正文不足；可能需要站点适配，不能将壳页面当成功采集')
     if any(s in title.casefold() for s in ('just a moment', 'access denied', 'captcha', '登录', '人机验证')):
         raise ValueError('站点返回访问验证页；停止此源，不绕过验证')
-    images = list({im['url']: im for im in page.images}.values())[:30]
+    from source_inspection import inspect_page
+    reviews=lib.source_reviews(sid)
+    learned={}
+    for review in reversed(reviews):
+        learned.update(review.get('findings',{}).get('field_mapping',{}))
+    observation=inspect_page(raw.decode('utf-8',errors='replace'),url,learned)
+    images = [im for im in {im['url']: im for im in page.images}.values()
+              if not any(k in im['caption'].casefold() for k in ('签名','簽名','signature'))][:30]
+    images+=observation['signature_images']
     rid = 'REF-' + hashlib.sha256((sid + ':' + url).encode()).hexdigest()[:16]
-    return lib.save('ref', {'id': rid, 'source_id': sid, 'title': title, 'page_url': url,
+    result=lib.save('ref', {'id': rid, 'source_id': sid, 'title': title, 'page_url': url,
                             'text': text, 'tags': [], 'inferred_tags': [], 'images': images,
                             'html_sha256': hashlib.sha256(raw).hexdigest(),
-                            'collection_note': '公开HTML基础提取，可能包含正文外内容；最多30张页面图，尚未核验图像类型与事实'})
+                            'raw_fields':{'source_fields':observation['profile_fields']},
+                            'collection_note': '公开HTML基础提取；最多30张普通页面图，角色签名另保留；待核验类型与事实'})
+    lib.save_source_review(sid,dict(page_url=url,page_sha256=hashlib.sha256(raw).hexdigest(),findings=observation['findings']))
+    return result
 
 
 def probe(lib, sid):

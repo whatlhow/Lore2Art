@@ -2,6 +2,7 @@ import base64
 import hashlib
 import io
 import json
+import sqlite3
 from pathlib import Path
 import tempfile
 import unittest
@@ -78,3 +79,76 @@ class PackTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.packs.import_zip(dataset(image_path='../outside.png'), 'invalid-index')
         self.assertEqual(self.packs.list(), [])
+
+    def test_favorites_and_foundations_persist_independently_and_reject_stale_changes(self):
+        first = self.packs.import_zip(dataset('first/'), '第一库')['id']
+        second = self.packs.import_zip(dataset('second/'), '第二库')['id']
+        self.packs.set_favorite(first, True)
+        self.assertEqual(self.packs.reference_plan()['foundation_pack_ids'], [])
+        plan = self.packs.set_foundations([second,first], 0)
+        self.assertEqual(plan['revision'], 1)
+        self.assertEqual(plan['foundation_pack_ids'], [second,first])
+        self.assertTrue(Path(plan['foundation_libraries'][0]['archive_path']).is_file())
+        self.assertEqual(self.packs.set_foundations([second,first],1)['revision'], 1)
+        with self.assertRaisesRegex(ValueError, '其他窗口'):
+            self.packs.set_foundations([],0)
+        for ids in ([first,first], ['PACK-missing'], 'not-a-list'):
+            with self.assertRaises(ValueError):
+                self.packs.set_foundations(ids,1)
+        with self.assertRaises(ValueError):
+            self.packs.set_favorite(first,'false')
+        self.lib.db.close()
+        self.lib = Library(Path(self.tmp.name) / 'library.sqlite')
+        self.packs = Packs(self.lib)
+        self.assertTrue(self.packs.info(first)['favorite'])
+        self.assertFalse(self.packs.info(second)['favorite'])
+        self.assertEqual(self.packs.reference_plan()['foundation_pack_ids'], [second,first])
+        self.packs.set_favorite(first,False)
+        self.assertEqual(self.packs.reference_plan()['revision'],1)
+
+    def test_removing_active_foundation_updates_plan_and_retains_original(self):
+        pid = self.packs.import_zip(dataset(), '基础库')['id']
+        self.packs.set_foundations([pid],0)
+        original = self.packs.original(pid)
+        self.packs.remove(pid)
+        self.assertEqual(self.packs.reference_plan()['foundation_pack_ids'],[])
+        self.assertEqual(self.packs.reference_plan()['revision'],2)
+        self.assertTrue(original.exists())
+
+    def test_move_current_library_to_foundation_is_exclusive_and_persistent(self):
+        first=self.packs.import_zip(dataset('a/'),'主库')['id']
+        second=self.packs.import_zip(dataset('b/'),'已有基础库')['id']
+        self.packs.set_selection([first],[second],0)
+        plan=self.packs.set_role(first,'foundation',1)
+        self.assertEqual(plan['active_pack_ids'],[])
+        self.assertEqual(plan['foundation_pack_ids'],[second,first])
+        self.assertEqual(plan['revision'],2)
+        with self.assertRaisesRegex(ValueError,'其他窗口'):
+            self.packs.set_role(first,'active',1)
+        self.assertEqual(self.packs.reference_plan()['foundation_pack_ids'],[second,first])
+        self.assertEqual(Packs(self.lib).reference_plan()['active_pack_ids'],[])
+
+    def test_role_selection_cannot_overlap_and_removal_cleans_current_pool(self):
+        pid=self.packs.import_zip(dataset(),'主库')['id']
+        with self.assertRaisesRegex(ValueError,'同时'):
+            self.packs.set_selection([pid],[pid],0)
+        self.packs.set_role(pid,'active',0)
+        self.packs.remove(pid)
+        self.assertEqual(self.packs.reference_plan()['active_pack_ids'],[])
+
+    def test_old_pack_catalog_migration_preserves_names_tags_and_originals(self):
+        path=Path(self.tmp.name)/'old.sqlite'
+        db=sqlite3.connect(path)
+        db.execute('CREATE TABLE packs(id TEXT PRIMARY KEY,name TEXT,tags TEXT,summary TEXT,index_json TEXT)')
+        db.execute('INSERT INTO packs VALUES(?,?,?,?,?)',('PACK-old','旧名称','["旧标签"]','{}','[]'))
+        db.commit();db.close()
+        old=Library(path)
+        try:
+            packs=Packs(old)
+            self.assertEqual(packs.info('PACK-old')['tags'],['旧标签'])
+            self.assertFalse(packs.info('PACK-old')['favorite'])
+            self.assertEqual(packs.reference_plan()['foundation_pack_ids'],[])
+            imported=packs.import_zip(dataset(),'新库')
+            self.assertFalse(imported['favorite'])
+        finally:
+            old.db.close()

@@ -101,6 +101,56 @@ class LibraryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             lore.public_url('http://127.0.0.1/private')
 
+    def test_purpose_priorities_persist_and_do_not_reset_on_toggle(self):
+        self.lib.set_source(dict(self.lib.source('manual'),text_priority=2,image_priority=None))
+        self.lib.set_source(dict(id='art',name='图片源',kind='manual',enabled=True,text_priority=5,image_priority=1))
+        self.assertEqual([s['id'] for s in self.lib.source_plan('text')],['manual','art'])
+        self.assertEqual([s['id'] for s in self.lib.source_plan('image')],['art'])
+        self.lib.set_source(dict(id='manual',name='人工资料',kind='manual',enabled=False))
+        self.lib.init()
+        self.assertIsNone(self.lib.source('manual',False)['image_priority'])
+        self.assertEqual([s['id'] for s in self.lib.source_plan('text')],['art'])
+        for value in (0,1000,True,1.5):
+            with self.subTest(value=value),self.assertRaises(ValueError):
+                self.lib.set_source(dict(self.lib.source('art'),text_priority=value))
+
+    def test_existing_five_column_source_database_migrates_without_reset(self):
+        import sqlite3
+        path=Path(self.tmp.name)/'old.sqlite'
+        db=sqlite3.connect(path)
+        db.execute('CREATE TABLE sources(id TEXT PRIMARY KEY,name TEXT,kind TEXT,endpoint TEXT,enabled INTEGER)')
+        db.execute("INSERT INTO sources VALUES('owned','旧资料','manual','',0)")
+        db.commit();db.close()
+        upgraded=lore.Library(path)
+        try:
+            row=upgraded.source('owned',False)
+            self.assertEqual(row['name'],'旧资料')
+            self.assertFalse(row['enabled'])
+            self.assertEqual(row['text_priority'],100)
+        finally:upgraded.db.close()
+
+    def test_source_drag_order_is_persistent_and_purpose_specific(self):
+        for sid in ('a','b','c'):
+            self.lib.set_source(dict(id=sid,name=sid,kind='manual',enabled=True,text_priority=20,image_priority=70))
+        self.lib.set_source(dict(self.lib.source('manual'),text_priority=None))
+        self.lib.reorder_source('text','c','a')
+        self.assertEqual([s['id'] for s in self.lib.source_plan('text')],['c','a','b'])
+        self.lib.reorder_source('text','b',action='top')
+        self.assertEqual([s['id'] for s in self.lib.source_plan('text')],['b','c','a'])
+        self.assertEqual(self.lib.source('a')['image_priority'],70)
+        self.assertIsNone(self.lib.source('manual')['text_priority'])
+        before=self.lib.sources()
+        with self.assertRaises(ValueError):self.lib.reorder_source('text','c','missing')
+        self.assertEqual(self.lib.sources(),before)
+
+    def test_user_source_provenance_and_reviews_survive_edits(self):
+        self.lib.set_source(dict(self.lib.source('manual'),user_provided=True,provided_url='https://example.org/characters',notes='保留签名'))
+        for n in range(2):self.lib.save_source_review('manual',dict(page_url='https://example.org/a',findings={'field_mapping':{'年龄':'age'},'pass':n}))
+        self.lib.set_source(dict(id='manual',name='改名',kind='manual',enabled=True))
+        self.assertTrue(self.lib.source('manual')['user_provided'])
+        self.assertEqual(self.lib.source('manual')['notes'],'保留签名')
+        self.assertEqual([r['version'] for r in self.lib.source_reviews('manual')],[2,1])
+
 
 if __name__ == '__main__':
     unittest.main()

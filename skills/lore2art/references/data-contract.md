@@ -2,6 +2,10 @@
 
 SQLite 是本地事实来源，JSON 是跨宿主交换格式。数据库由脚本初始化；源配置与参考、风格、配方分开管理。所有时间用 UTC ISO 8601。
 
+来源新增`text_priority`与`image_priority`，各为1–999整数或null。数值越小越先查，null表示不用作该用途。`source-plan text/image`只返回已启用且用于该用途的源。旧五字段数据库自动增量迁移为100，保留原启用状态；普通更新未提供优先级时保留已有值。优先级与角色库/风格权重分开。
+
+来源另有`user_provided`、`provided_url`、`notes`，用于持久保存用户指定百科与用途；普通更新不传时保留。UI拖拽/置顶/上移/下移通过`/api/source-order`按当前用途重新排序，原子保存，不修改另一用途、启用状态或原始网址。`source_reviews`按source_id/version保留每次采表经验；页面结构观察与AI语义核对状态分开。
+
 ## 参考条目 JSON
 
 ```json
@@ -28,6 +32,8 @@ SQLite 是本地事实来源，JSON 是跨宿主交换格式。数据库由脚�
 
 `tags` 只放人工确认或有出处的标签。`images[].verified` 只能在实际检查后设为 true。导入不会自动验证事实或许可。
 
+不同形态、皮肤、阶段及立绘差分通过稳定的character_id/form_id/skin_id/illustration_id/diff_id关联，保留来源原名和progression原始标签。新交付文件后缀按s→t→j→d组合；内部哈希缓存和历史包不批量更名。完整规则见[artwork-naming.md](artwork-naming.md)。同名不等于同一人物，SP/武装的资料版本也不能无条件覆盖基础形态。
+
 稳定 ID 相同而内容不同会产生新版本。脚本自动添加 `content_hash`、`fetched_at` 和 `version`；每一版本单独保留。下载的图片以 SHA-256 命名，不改写远端原始记录。`downloads` 命令返回的条目哈希和图片哈希应写入配方。
 
 ## 风格卡 JSON（save-style）
@@ -52,6 +58,10 @@ SQLite 是本地事实来源，JSON 是跨宿主交换格式。数据库由脚�
 风格融合示例：`[{"style_id":"STY-divine","version":1,"weight":0.6},{"style_id":"STY-cold","version":1,"weight":0.4}]`。引用必须存在、版本必须存在，新增配方不得使用已停用源。保存前会验证，失败不写入。配方可含 parent_recipe、prompt、negative_constraints、selected_images、conflict_resolution、feedback 等额外字段。
 
 图片对应只是页面级关联，尚非图像语义检索。当前工具提供文本筛选与记录存取；语义匹配、看图标注、聚类和生成由宿主代理按 SKILL.md 执行。不可把这些描述成已运行的机器学习服务。
+
+新工作流的逐人匹配及`ready-to-generate`结构见 [自动匹配与画风重构](matching-and-style.md)。该状态在保存时校验逐人性格与立场依据、指定库范围、维度权重和图片证据；缺失只可作为草稿保存，不得调用生成工具。`check-recipe`可单独返回问题而不写入数据库。旧配方不自动升级为通过状态。
+
+每人新增`search_record`保存独立检索条件、候选ID和必要缺口；根级共享候选不替代逐人检索证据。签名等独立素材以`character-signature`角色关联，不能作为人体/服装/主画风图片使用；详见[来源经验与附属素材](source-experience.md)。人读CSV/XLSX按基础字段分列，JSON的原始facts对象继续保留。
 
 ## 数据包交付（每次新创作的独立资产）
 

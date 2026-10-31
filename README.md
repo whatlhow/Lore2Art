@@ -1,5 +1,23 @@
 # Lore2Art
 
+当前发布版本为 **V1-GUI**，包含V11的独立生成项目、真实引用历史与临时库复用；作品资料继续采用V3图文质量规范。此前少量参考包及出图归档为V1，见 [版本记录](VERSIONS.md)。具体工作方法见 [作品库与匹配](skills/lore2art/references/library-matching.md) 和 [资料质量与影响](skills/lore2art/references/quality-and-influence.md)。本机清理后的AI读取入口为 `.lore2art/libraries/Echoes_V3/AI读取说明.md`，仍有明确的资料与高清图缺失。Echoes单站采集器可运行：
+
+```sh
+python skills/lore2art/scripts/collect_echoes.py --output .lore2art/source-cache/echoes
+```
+
+它保留名录、详情缓存、原图尺寸与失败清单，支持续跑；这是采集工作目录，不能直接当作已经筛选清理好的交付库。采集完成不等于全图视觉核验完成。最新技能安装包为 [dist/lore2art-skill-V1-GUI.zip](dist/lore2art-skill-V1-GUI.zip)。
+
+V11按生成项目隔离来源和主库/基础库选择；历史来源默认隐藏，旧配方跨项目使用会被拒绝。大ZIP图标卡片、同套Phosphor线性按钮、实心收藏与浮起让位拖拽支持本地持久化。画师按规范ID/别名去重，面部资料分五官、骨相、上色方法、光影四项并随包导出。智能体在查阅/生成前通过`reference-plan`读取UI选择，生图后登记真实输入/输出；“添加源”可快速收录项目历史临时库。详见[项目与生产记录](skills/lore2art/references/project-production.md)。UI不会自动监听宿主生图调用、唤醒空闲代理或更改已提交生图。
+
+当前方法默认主要角色库足够即先匹配，明确要求全员时才扩展名录；新增文字/图片源独立优先级与UI排序，以及逐人匹配、分维度权重和画风重构的生成前检查。执行见 [自动匹配与画风重构](skills/lore2art/references/matching-and-style.md)。
+
+V5进一步要求每位角色独立检索记录，UI可拖拽排序/置顶，人读表按基础字段分列。用户指定来源及每次采表经验持久保存；角色签名等附属素材独立保留，详见[来源经验与附属素材](skills/lore2art/references/source-experience.md)。
+
+V6按真实页签筛选万象物语一阶/三阶，并明确区分完整建库、基于现有索引创作和局部补资料；默认轻索引快筛、候选详读后配图，详见[建库与创作的均衡](skills/lore2art/references/library-and-creation.md)。
+
+新交付文件按s形态/t皮肤/j独立立绘/d同稿差分组织，详见[命名规范](skills/lore2art/references/artwork-naming.md)。同一画稿选最佳副本，不限制同一角色的独立图像数量，旧包保持路径兼容。
+
 把“百科图文参考库 → 一句话角色匹配 → 四角色初稿 → 用户定义风格聚类 → 代号／权重配平 → 逐人精修”做成可安装的 Agent Skill。面向 Claude Code 及其他支持 SKILL.md 的宿主，不要求 MCP。
 
 ## 从 GitHub 接续
