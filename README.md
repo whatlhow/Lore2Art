@@ -28,7 +28,7 @@ V6按真实页签筛选万象物语一阶/三阶，并明确区分完整建库�
 
 ## Codex 插件
 
-下载 [Lore2Art 插件 v1.0.0](dist/lore2art-plugin-v1.0.0.zip)。插件包含 Lore2Art 技能和本地资料库工具。解压后可将其中的 `lore2art` 文件夹加入 [Codex 本地插件市场](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually)。启动资料库面板需要本机 Python 3.10+，可按包内 `skills/lore2art/LOCAL-START.md` 操作。新建本地资料库时，面板会自动显示「明日方舟：终末地」和「攻壳机动队 SAC_2045」两个内置案例。已有资料包也可以从面板导入。
+下载 [Lore2Art 插件 v0.9.0](dist/lore2art-plugin-v0.9.0.zip)。插件包含 Lore2Art 技能和本地资料库工具。解压后可将其中的 `lore2art` 文件夹加入 [Codex 本地插件市场](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually)。启动资料库面板需要本机 Python 3.10+，可按包内 `skills/lore2art/LOCAL-START.md` 操作。新建本地资料库时，面板会自动显示「明日方舟：终末地」和「攻壳机动队 SAC_2045」两个内置案例。已有资料包也可以从面板导入。
 
 在仓库根目录运行 `python scripts/export-plugin.py` 可重新导出。
 

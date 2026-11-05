@@ -1,6 +1,6 @@
 {
   "name": "lore2art",
-  "version": "1.0.0",
+  "version": "0.9.0",
   "description": "Build reusable visual reference libraries and match character concepts to artwork.",
   "author": {"name": "whatlhow"},
   "repository": "https://github.com/whatlhow/Lore2Art",
