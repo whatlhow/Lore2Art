@@ -1,0 +1,9 @@
+{
+  "name": "lore2art-harness",
+  "version": "0.9.0",
+  "description": "Lore2Art visual reference workflow for DeepSeek Harness",
+  "type": "module",
+  "main": "./harness/index.js",
+  "files": ["harness/", "cordis.patch.yml", "skills/lore2art/", "assets/branding/lore2art-plugin.png"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

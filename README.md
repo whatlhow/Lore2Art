@@ -32,6 +32,10 @@ V6按真实页签筛选万象物语一阶/三阶，并明确区分完整建库�
 
 在仓库根目录运行 `python scripts/export-plugin.py` 可重新导出。
 
+## DeepSeek Harness
+
+在 Harness 的插件管理中添加本仓库的 Git 地址 `https://github.com/whatlhow/Lore2Art`，安装后可加载 `lore2art` 技能。资料库面板通过 Python 单独启动，出图由宿主接入的生图工具执行。
+
 ## 从 GitHub 接续
 
 ```sh
