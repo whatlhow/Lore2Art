@@ -9,6 +9,10 @@
   "interface": {
     "displayName": "Lore2Art",
     "shortDescription": "角色参考库与画风迁移工作流",
+    "longDescription": "整理角色设定与参考图，建立可复用的图文资料库。按角色需求筛选参考，为五官、服装和姿态制定参考计划。附带终末地和攻壳机动队 SAC_2045 两套案例，资料库面板在本机运行。",
+    "developerName": "whatlhow",
+    "category": "Design",
+    "capabilities": [],
     "logo": "./assets/branding/lore2art-plugin.png",
     "composerIcon": "./assets/branding/lore2art-plugin.png"
   }
