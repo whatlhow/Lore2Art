@@ -9,6 +9,7 @@ import unittest
 from urllib.request import ProxyHandler, build_opener
 from test_import_xlsx import SCRIPTS
 from lore import Library
+from packs import Packs
 from test_packs import dataset
 
 
@@ -38,9 +39,14 @@ class LauncherTests(unittest.TestCase):
 
             first = run_service()
             self.assertTrue(any(s['id'] == 'wikipedia-zh' for s in first['sources']))
+            examples = {pack['paired_count']: pack['id'] for pack in first['packs']}
+            self.assertEqual(set(examples), {14, 35})
+            self.assertFalse(first['reference_plan']['active_pack_ids'])
+            self.assertFalse(first['reference_plan']['foundation_pack_ids'])
             lib = Library(db)
             try:
                 lib.delete_source('wikipedia-zh')
+                Packs(lib).remove(examples[14], delete_files=True)
             finally:
                 lib.db.close()
             pack_file = root / 'sample.zip'
@@ -49,8 +55,10 @@ class LauncherTests(unittest.TestCase):
             self.assertEqual(json.loads(imported.stdout)['status'], 'indexed')
             second = run_service()
             self.assertFalse(any(s['id'] == 'wikipedia-zh' for s in second['sources']))
-            self.assertEqual(len(second['packs']), 1)
+            self.assertEqual(len(second['packs']), 2)
+            self.assertIn(examples[35], {pack['id'] for pack in second['packs']})
+            self.assertNotIn(examples[14], {pack['id'] for pack in second['packs']})
             listed = subprocess.run([sys.executable, str(cli), '--db', str(db), 'pack-list'], cwd=tempfile.gettempdir(), capture_output=True, text=True, check=True)
-            pid = json.loads(listed.stdout)[0]['id']
+            pid = next(pack['id'] for pack in json.loads(listed.stdout) if pack['original_name'] == 'sample.zip')
             info = subprocess.run([sys.executable, str(cli), '--db', str(db), 'pack-info', pid], cwd=tempfile.gettempdir(), capture_output=True, text=True, check=True)
             self.assertEqual(json.loads(info.stdout)['references'][0]['title'], '角色A')

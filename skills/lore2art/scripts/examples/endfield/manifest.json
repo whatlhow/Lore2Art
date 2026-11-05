@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "exported_at": "2026-10-30T14:05:40.669514+00:00",
+  "sources": [
+    {
+      "id": "uploaded-endfield",
+      "name": "用户终末地图库",
+      "kind": "manual",
+      "endpoint": "",
+      "enabled": 1
+    }
+  ],
+  "records": 35,
+  "records_with_local_images": 35,
+  "unique_images": 35,
+  "missing_or_invalid_images": [],
+  "status": "complete-for-selected-records",
+  "coverage_note": "Covers selected imported records only, not the entire source website. Pairing is not semantic verification."
+}

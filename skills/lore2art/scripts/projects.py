@@ -75,6 +75,30 @@ class Projects:
         if enabled:ids.append(sid)
         return self.save(dict(project,source_ids=ids))
 
+    def delete(self,pid):
+        """Permanently remove one project's records and managed folder, never shared inputs."""
+        if not isinstance(pid,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',pid):raise ValueError('无效项目ID')
+        self.get(pid)
+        root=self.root.resolve();folder=self.root/pid
+        if folder.is_symlink() or (hasattr(folder,'is_junction') and folder.is_junction()) or folder.resolve().parent!=root:
+            raise ValueError('项目路径不安全，未删除')
+        if folder.exists():
+            for child in folder.rglob('*'):
+                if child.is_symlink() or (hasattr(child,'is_junction') and child.is_junction()):raise ValueError('项目包含链接，未删除')
+        recipes=[]
+        for rid,version,body in self.db.execute("SELECT id,version,body FROM records WHERE kind='recipe'"):
+            if json.loads(body).get('project_id')==pid:recipes.append((rid,version))
+        active=(self.active() or {}).get('id')==pid
+        with self.db:
+            if folder.exists():shutil.rmtree(folder)
+            self.db.executemany("DELETE FROM records WHERE kind='recipe' AND id=? AND version=?",recipes)
+            self.db.execute('DELETE FROM creation_projects WHERE id=?',(pid,))
+            if active:
+                self.db.execute('UPDATE creation_context SET active_id=NULL WHERE id=1')
+                exists=self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='reference_policy'").fetchone()
+                if exists:self.db.execute("UPDATE reference_policy SET active_ids='[]',foundation_ids='[]',revision=revision+1 WHERE id=1")
+        return dict(deleted=pid,files_deleted=True,was_active=active)
+
     def order_sources(self,purpose,ids):
         project=self.active();order=project.get('source_order',{})
         return self.save(dict(project,source_order=dict(order,**{purpose:ids})))

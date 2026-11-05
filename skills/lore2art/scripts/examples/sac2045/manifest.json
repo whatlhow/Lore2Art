@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "exported_at": "2026-10-30T14:05:41.299045+00:00",
+  "sources": [
+    {
+      "id": "uploaded-ghost",
+      "name": "用户攻壳资料表",
+      "kind": "manual",
+      "endpoint": "",
+      "enabled": 1
+    }
+  ],
+  "records": 14,
+  "records_with_local_images": 14,
+  "unique_images": 14,
+  "missing_or_invalid_images": [],
+  "status": "complete-for-selected-records",
+  "coverage_note": "Covers selected imported records only, not the entire source website. Pairing is not semantic verification."
+}

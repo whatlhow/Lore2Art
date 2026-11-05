@@ -1,14 +1,34 @@
 #!/usr/bin/env python3
 """Launch the standalone local asset manager from any working directory."""
 import argparse
+from io import BytesIO
 from pathlib import Path
 import sys
 import threading
 import webbrowser
+from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 from lore import Library, serve
+from packs import Packs
+
+
+def install_examples(lib):
+    examples = ROOT / 'scripts' / 'examples'
+    if not examples.is_dir():
+        return
+    packs = Packs(lib)
+    for folder in sorted(examples.iterdir()):
+        if not (folder / 'lore2art-catalog.json').is_file():
+            continue
+        archive_data = BytesIO()
+        with ZipFile(archive_data, 'w') as archive:
+            for path in sorted(folder.rglob('*')):
+                if path.is_file():
+                    member = ZipInfo(path.relative_to(folder).as_posix())
+                    archive.writestr(member, path.read_bytes())
+        packs.import_zip(archive_data.getvalue(), folder.name + '.zip')
 
 
 def main():
@@ -23,6 +43,9 @@ def main():
     try:
         if first:
             lib.init()
+            install_examples(lib)
+        else:
+            lib.ensure_builtin_sites()
     finally:
         lib.db.close()
     if not args.no_browser:

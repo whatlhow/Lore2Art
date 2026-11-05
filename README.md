@@ -1,12 +1,18 @@
+<p align="center">
+  <img src="assets/branding/lore2art-geekver.svg" alt="Lore2Art GeekVer" width="128" height="128">
+</p>
+
 # Lore2Art
 
-当前发布版本为 **V1-GUI**，包含V11的独立生成项目、真实引用历史与临时库复用；作品资料继续采用V3图文质量规范。此前少量参考包及出图归档为V1，见 [版本记录](VERSIONS.md)。具体工作方法见 [作品库与匹配](skills/lore2art/references/library-matching.md) 和 [资料质量与影响](skills/lore2art/references/quality-and-influence.md)。本机清理后的AI读取入口为 `.lore2art/libraries/Echoes_V3/AI读取说明.md`，仍有明确的资料与高清图缺失。Echoes单站采集器可运行：
+想了解资料库如何参与创作？阅读图文指南：[从作品选择、用户风格聚类到分板块参考与基础库补缺](docs/REFERENCE_WORKFLOW.md)。UI 的项目引用库中也可点击“这是什么”查看简明说明。
+
+上一版技能发布为 **V1-GUI**，包含V11的独立生成项目、真实引用历史与临时库复用；作品资料继续采用V3图文质量规范。此前少量参考包及出图归档为V1，见 [版本记录](VERSIONS.md)。具体工作方法见 [作品库与匹配](skills/lore2art/references/library-matching.md) 和 [资料质量与影响](skills/lore2art/references/quality-and-influence.md)。本机清理后的AI读取入口为 `.lore2art/libraries/Echoes_V3/AI读取说明.md`，仍有明确的资料与高清图缺失。Echoes单站采集器可运行：
 
 ```sh
 python skills/lore2art/scripts/collect_echoes.py --output .lore2art/source-cache/echoes
 ```
 
-它保留名录、详情缓存、原图尺寸与失败清单，支持续跑；这是采集工作目录，不能直接当作已经筛选清理好的交付库。采集完成不等于全图视觉核验完成。最新技能安装包为 [dist/lore2art-skill-V1-GUI.zip](dist/lore2art-skill-V1-GUI.zip)。
+它保留名录、详情缓存、原图尺寸与失败清单，支持续跑；这是采集工作目录，不能直接当作已经筛选清理好的交付库。采集完成不等于全图视觉核验完成。该版技能安装包为 [dist/lore2art-skill-V1-GUI.zip](dist/lore2art-skill-V1-GUI.zip)。
 
 V11按生成项目隔离来源和主库/基础库选择；历史来源默认隐藏，旧配方跨项目使用会被拒绝。大ZIP图标卡片、同套Phosphor线性按钮、实心收藏与浮起让位拖拽支持本地持久化。画师按规范ID/别名去重，面部资料分五官、骨相、上色方法、光影四项并随包导出。智能体在查阅/生成前通过`reference-plan`读取UI选择，生图后登记真实输入/输出；“添加源”可快速收录项目历史临时库。详见[项目与生产记录](skills/lore2art/references/project-production.md)。UI不会自动监听宿主生图调用、唤醒空闲代理或更改已提交生图。
 
@@ -20,6 +26,12 @@ V6按真实页签筛选万象物语一阶/三阶，并明确区分完整建库�
 
 一套SKill，把“百科图文参考库 → 一句话角色匹配 → 四角色初稿 → 用户定义风格聚类 → 代号／权重配平 → 逐人精修”做成可安装的 Agent Skill。面向 Claude Code 及其他支持 SKILL.md 的宿主，不要求 MCP。
 
+## Codex 插件
+
+下载 [Lore2Art 插件 v1.0.0](dist/lore2art-plugin-v1.0.0.zip)。插件包含 Lore2Art 技能和本地资料库工具。解压后可将其中的 `lore2art` 文件夹加入 [Codex 本地插件市场](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually)。启动资料库面板需要本机 Python 3.10+，可按包内 `skills/lore2art/LOCAL-START.md` 操作。新建本地资料库时，面板会自动显示「明日方舟：终末地」和「攻壳机动队 SAC_2045」两个内置案例。已有资料包也可以从面板导入。
+
+在仓库根目录运行 `python scripts/export-plugin.py` 可重新导出。
+
 ## 从 GitHub 接续
 
 ```sh
@@ -30,7 +42,6 @@ python skills/lore2art/start-ui.py --data-dir .lore2art
 
 需要 Python 3.10+；Windows 可使用 `py -3`。在本地客户端中打开克隆出的文件夹，先让 AI 阅读 [LOCAL_HANDOFF.md](LOCAL_HANDOFF.md)。UI 是暂存的功能原型，等待用户提供设计。
 
-可安装的 Skill ZIP 在 [dist/lore2art-skill.zip](dist/lore2art-skill.zip)。经用户明确确认，原始附件与历史总结保存在 [assets/uploads](assets/uploads/)，已对齐资料包保存在 [assets/reference-packs](assets/reference-packs/)，克隆仓库即可一并取得。可将资料包从本地 UI 的“导入 ZIP”选入；文件校验信息见 [assets/checksums.json](assets/checksums.json)。
 
 ## 安装和使用
 

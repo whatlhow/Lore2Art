@@ -37,7 +37,9 @@ class HttpTests(unittest.TestCase):
 
                 with request('/') as r:
                     body = r.read().decode()
-                    self.assertTrue('项目来源' in body)
+                    self.assertIn('百科网站', body)
+                    self.assertIn('projectReferenceView', body)
+                    self.assertNotIn('historySourcePicker', body)
                     self.assertIn('基础资料库', body)
                 with request('/icons.svg') as r:
                     self.assertEqual(r.headers['Content-Type'],'image/svg+xml')

@@ -64,6 +64,15 @@ def fetch(url, limit=8_000_000):
         return body
 
 
+def site_home(url):
+    parsed=urlsplit(url);host=(parsed.hostname or '').lower()
+    aliases={'mobile.moegirl.org.cn':'zh.moegirl.org.cn','m.moegirl.org.cn':'zh.moegirl.org.cn',
+             'www.github.com':'github.com','zh.m.wikipedia.org':'zh.wikipedia.org','en.m.wikipedia.org':'en.wikipedia.org'}
+    host=aliases.get(host,host)
+    port=':'+str(parsed.port) if parsed.port and parsed.port not in (80,443) else ''
+    return 'https://'+host+port+'/'
+
+
 class Library:
     def __init__(self, path):
         self.path = Path(path).expanduser().resolve()
@@ -85,6 +94,7 @@ class Library:
         CREATE TABLE IF NOT EXISTS source_reviews (
           source_id TEXT NOT NULL, version INTEGER NOT NULL, body TEXT NOT NULL,
           PRIMARY KEY(source_id,version));
+        CREATE TABLE IF NOT EXISTS website_groups (name TEXT PRIMARY KEY);
         ''')
         # Additive migration: preserve existing source choices and reference data.
         columns = {r[1] for r in self.db.execute('PRAGMA table_info(sources)')}
@@ -92,7 +102,9 @@ class Library:
             if name not in columns:
                 self.db.execute(f'ALTER TABLE sources ADD COLUMN {name} INTEGER DEFAULT 100')
         for name, declaration in (('user_provided','INTEGER NOT NULL DEFAULT 0'),
-                                  ('provided_url',"TEXT NOT NULL DEFAULT ''"),('notes',"TEXT NOT NULL DEFAULT ''")):
+                                  ('provided_url',"TEXT NOT NULL DEFAULT ''"),('notes',"TEXT NOT NULL DEFAULT ''"),
+                                  ('scope',"TEXT NOT NULL DEFAULT 'project'"),('site_url',"TEXT NOT NULL DEFAULT ''"),
+                                  ('group_name',"TEXT NOT NULL DEFAULT ''")):
             if name not in columns:
                 self.db.execute(f'ALTER TABLE sources ADD COLUMN {name} {declaration}')
         self.db.commit()
@@ -107,13 +119,25 @@ class Library:
         ]
         self.db.executemany('INSERT OR IGNORE INTO sources(id,name,kind,endpoint,enabled) VALUES(?,?,?,?,?)', templates)
         self.db.commit()
+        self.ensure_builtin_sites()
         return self.sources()
 
+    def ensure_builtin_sites(self):
+        """Seed example homepages, without inventing visits or resetting preferences."""
+        templates=json.loads(Path(__file__).with_name('builtin-sites.json').read_text(encoding='utf8'))
+        for example in templates:
+            home=example['home']
+            if any(s['scope']=='site' and site_home(s['site_url'])==home for s in self.sources()):continue
+            self.set_source(dict(id='site-'+hashlib.sha256(home.encode()).hexdigest()[:16],
+                name=example['name'],kind='public-web',endpoint=home,site_url=home,scope='site',
+                enabled=False,group_name='内置示例',text_priority=100,image_priority=100,
+                notes='内置网站示例；默认停用，启用不等于已验证采集接口。不限作品或美术领域。'))
+
     def sources(self):
-        result=[dict(zip(('id', 'name', 'kind', 'endpoint', 'enabled', 'text_priority', 'image_priority','user_provided','provided_url','notes'), row))
-                for row in self.db.execute('SELECT id,name,kind,endpoint,enabled,text_priority,image_priority,user_provided,provided_url,notes FROM sources ORDER BY id')]
+        result=[dict(zip(('id', 'name', 'kind', 'endpoint', 'enabled', 'text_priority', 'image_priority','user_provided','provided_url','notes','scope','site_url','group_name'), row))
+                for row in self.db.execute('SELECT id,name,kind,endpoint,enabled,text_priority,image_priority,user_provided,provided_url,notes,scope,site_url,group_name FROM sources ORDER BY id')]
         project=self.projects().active()
-        for s in result:s['project_enabled']=s['id'] in project['source_ids'] if project else bool(s['enabled'])
+        for s in result:s['project_enabled']=bool(s['enabled']) if s['scope']=='site' else s['id'] in project['source_ids'] if project else bool(s['enabled'])
         return result
 
     def projects(self):
@@ -127,7 +151,8 @@ class Library:
             raise ValueError('无效的来源排序操作')
         key=purpose+'_priority'
         project=self.projects().active()
-        items=self.source_plan(purpose) if project else sorted((s for s in self.sources() if s[key] is not None),key=lambda s:(s[key],s['id']))
+        is_site=self.source(sid,active=False)['scope']=='site'
+        items=sorted((s for s in self.sources() if s['scope']=='site' and s[key] is not None),key=lambda s:(s[key],s['id'])) if is_site else self.source_plan(purpose) if project else sorted((s for s in self.sources() if s[key] is not None),key=lambda s:(s[key],s['id']))
         ids=[s['id'] for s in items]
         if sid not in ids:
             raise ValueError('该来源未用于当前用途；请先在设置中启用此用途')
@@ -142,7 +167,7 @@ class Library:
         elif before_id!=sid:
             ids.remove(sid);ids.insert(ids.index(before_id) if before_id is not None else len(ids),sid)
         if len(ids)>999:raise ValueError('来源数量超过排序范围')
-        if project:self.projects().order_sources(purpose,ids)
+        if project and not is_site:self.projects().order_sources(purpose,ids)
         else:
             with self.db:self.db.executemany(f'UPDATE sources SET {key}=? WHERE id=?',[(i+1,k) for i,k in enumerate(ids)])
         return self.sources()
@@ -169,9 +194,12 @@ class Library:
         if purpose not in ('text', 'image'):
             raise ValueError('来源用途需要 text 或 image')
         key = purpose + '_priority'
+        sites=[s for s in self.sources() if s['scope']=='site' and (s['enabled'] or s['notes']!='内置网站示例；默认停用，启用不等于已验证采集接口。不限作品或美术领域。')]
+        if sites:
+            return sorted((s for s in sites if s['enabled'] and s[key] is not None),key=lambda s:(s[key],s['id']))
         project=self.projects().active();order={sid:i for i,sid in enumerate(project.get('source_order',{}).get(purpose,[]))} if project else {}
         return sorted((s for s in self.sources() if s['enabled'] and s['project_enabled'] and s[key] is not None),
-                      key=lambda s:(0,order[s['id']]) if s['id'] in order else (1,s[key],s['id']))
+                      key=lambda s:(0,order[s['id']]) if s['scope']!='site' and s['id'] in order else (1,s[key],s['id']))
 
     def source(self, sid, active=True):
         s = next((s for s in self.sources() if s['id'] == sid), None)
@@ -196,9 +224,26 @@ class Library:
         if s.get('enabled') and s['kind'] in ('mediawiki', 'public-web') and not endpoint:
             raise ValueError('启用前请设置实际 MediaWiki API 地址')
         old = next((v for v in self.sources() if v['id'] == s['id']), {})
+        group_name=s.get('group_name',old.get('group_name',''))
+        if not isinstance(group_name,str) or len(group_name)>80:raise ValueError('分组名需为80字以内的文本')
+        group_name=group_name.strip()
+        scope=s.get('scope',old.get('scope','project'))
+        if scope not in ('site','project'):raise ValueError('来源范围需为site或project')
+        site_url=s.get('site_url',old.get('site_url',''))
+        if scope=='site':
+            parsed=urlsplit(site_url or endpoint)
+            if parsed.scheme!='https' or not parsed.hostname or parsed.username or parsed.password:
+                raise ValueError('百科网站需要公开HTTPS主页')
+            site_url=site_home(site_url or endpoint)
+            if s['kind']=='manual':raise ValueError('百科网站不能是人工资料库')
+            if s['kind']=='public-web':endpoint=site_url
+            duplicate=self.db.execute("SELECT id FROM sources WHERE scope='site' AND site_url=? AND id<>?",(site_url,s['id'])).fetchone()
+            if duplicate:raise ValueError('这个百科网站已登记，请编辑已有入口')
         user_provided=int(bool(s.get('user_provided',old.get('user_provided',False))))
         provided_url=s.get('provided_url',old.get('provided_url',''))
         notes=s.get('notes',old.get('notes',''))
+        if old and bool(s.get('enabled'))!=bool(old.get('enabled')) and notes=='内置网站示例；默认停用，启用不等于已验证采集接口。不限作品或美术领域。':
+            notes+=' 已配置启停。'
         if not isinstance(provided_url,str) or not isinstance(notes,str):
             raise ValueError('用户提供网址及备注需为文本')
         if provided_url:
@@ -218,7 +263,47 @@ class Library:
                         provided_url=excluded.provided_url,notes=excluded.notes''',
                         (s['id'], s['name'], s['kind'], endpoint, int(bool(s.get('enabled'))), *priorities,user_provided,provided_url,notes))
         self.db.commit()
+        with self.db:self.db.execute('UPDATE sources SET scope=?,site_url=?,group_name=? WHERE id=?',(scope,site_url,group_name,s['id']))
         return self.source(s['id'], active=False)
+
+    def set_websites_enabled(self, ids, enabled):
+        if type(enabled) is not bool or not isinstance(ids,list) or not ids or any(not isinstance(s,str) for s in ids):
+            raise ValueError('需要网站ID列表和布尔启用状态')
+        sites={s['id']:s for s in self.sources() if s['scope']=='site'}
+        if set(ids)-sites.keys():raise ValueError('只能批量开关百科网站')
+        if enabled and any(not sites[s]['endpoint'] for s in ids):raise ValueError('存在未配置采集入口的网站')
+        with self.db:
+            self.db.executemany('UPDATE sources SET enabled=? WHERE id=?',[(int(enabled),s) for s in set(ids)])
+            self.db.executemany("UPDATE sources SET notes=notes||' 已配置启停。' WHERE id=? AND notes=?",[(s,'内置网站示例；默认停用，启用不等于已验证采集接口。不限作品或美术领域。') for s in set(ids)])
+        return self.sources()
+
+    def website_groups(self):
+        return sorted({r[0] for r in self.db.execute("SELECT name FROM website_groups UNION SELECT group_name FROM sources WHERE scope='site' AND group_name<>''")})
+
+    def edit_website_group(self, name, ids=None, old_name='', delete=False):
+        if not isinstance(name,str) or not name.strip() or len(name)>80 or name.strip()=='未分组':
+            raise ValueError('分组名需为1至80字，且不能使用未分组')
+        name=name.strip()
+        if not isinstance(old_name,str):raise ValueError('原分组名无效')
+        known=self.website_groups()
+        if delete:
+            if name not in known:raise ValueError('分组不存在')
+            with self.db:
+                self.db.execute("UPDATE sources SET group_name='' WHERE scope='site' AND group_name=?",(name,))
+                self.db.execute('DELETE FROM website_groups WHERE name=?',(name,))
+        else:
+            if old_name and old_name not in known:raise ValueError('原分组不存在')
+            if name!=old_name and name in known:raise ValueError('分组名已存在')
+            sites={s['id'] for s in self.sources() if s['scope']=='site'}
+            if not isinstance(ids,list) or any(not isinstance(s,str) for s in ids) or set(ids)-sites:
+                raise ValueError('分组成员需为百科网站ID列表')
+            with self.db:
+                if old_name:
+                    self.db.execute("UPDATE sources SET group_name='' WHERE scope='site' AND group_name=?",(old_name,))
+                    self.db.execute('DELETE FROM website_groups WHERE name=?',(old_name,))
+                self.db.execute('INSERT INTO website_groups(name) VALUES(?)',(name,))
+                self.db.executemany('UPDATE sources SET group_name=? WHERE id=?',[(name,s) for s in set(ids)])
+        return self.website_groups()
 
     def delete_source(self, sid):
         # Preserve reference snapshots even when a source is removed.
@@ -327,8 +412,41 @@ class Library:
             raise ValueError('MediaWiki: ' + dump(result['error']))
         return result
 
+    def record_site_use(self, url, name='', work='', usage='search', enabled=True):
+        """Remember an actually consulted page, without resetting site preferences."""
+        parsed = urlsplit(url)
+        if parsed.scheme not in ('http', 'https') or not parsed.hostname or parsed.username or parsed.password or parsed.port not in (None, 80, 443):
+            raise ValueError('来源需要公开网站地址')
+        host = parsed.hostname.lower()
+        if host == 'localhost' or host.endswith(('.local', '.localhost')):
+            raise ValueError('不能登记本地地址')
+        try:
+            address = ipaddress.ip_address(host)
+        except ValueError:
+            address = None
+        if address is not None and not address.is_global:
+            raise ValueError('不能登记私有地址')
+        home = site_home(url)
+        old = next((s for s in self.sources() if s['scope']=='site' and site_home(s['site_url'])==home), None)
+        if old:
+            site = old
+        else:
+            sites = [s for s in self.sources() if s['scope']=='site']
+            site = self.set_source(dict(id='site-'+hashlib.sha256(home.encode()).hexdigest()[:16],
+                name=name or host, kind='public-web', endpoint=home, site_url=home, scope='site',
+                enabled=bool(enabled and parsed.scheme=='https'), group_name='自动收录',
+                text_priority=min(999,max((s['text_priority'] or 0 for s in sites),default=0)+1),
+                image_priority=min(999,max((s['image_priority'] or 0 for s in sites),default=0)+1),
+                notes='实际使用的网站自动登记；具体词条保存在使用记录中。'+('原访问地址使用HTTP，HTTPS入口尚未验证。' if parsed.scheme=='http' else '')))
+        self.db.execute('CREATE TABLE IF NOT EXISTS site_usage (source_id TEXT, url TEXT, work TEXT, usage TEXT, used_at TEXT, PRIMARY KEY(source_id,url,work,usage))')
+        self.db.execute('INSERT OR REPLACE INTO site_usage VALUES(?,?,?,?,?)',(site['id'],url,str(work)[:200],str(usage)[:80],stamp()))
+        self.db.commit()
+        return site
+
     def search(self, sid, query):
         result = self.api(sid, {'list': 'search', 'srsearch': query, 'srlimit': 8})
+        source = self.source(sid)
+        self.record_site_use(source.get('site_url') or source['endpoint'], source['name'], query)
         return result['query']['search']
 
     def ingest(self, sid, title):
@@ -338,6 +456,8 @@ class Library:
         p = result['query']['pages'][0]
         if p.get('missing') or not p.get('extract'):
             raise ValueError('页面不存在或不支持 extracts；请使用人工导入／适配器')
+        source = self.source(sid)
+        self.record_site_use(p.get('fullurl') or source.get('site_url') or source['endpoint'], source['name'], title, 'ingest')
         images = []
         titles = [im['title'] for im in p.get('images', [])]
         if titles:
@@ -384,7 +504,7 @@ class Library:
 
 def serve(path, port):
     def catalog(lib,packs):
-        return {'packs':packs.list(),'reference_plan':packs.reference_plan(),'sources':lib.sources(),
+        return {'storage':packs.storage(),'packs':packs.list(),'reference_plan':packs.reference_plan(),'sources':lib.sources(),'website_groups':lib.website_groups(),
                 'source_plan':{p:lib.source_plan(p) for p in ('text','image')},
                 'current_project':lib.projects().context(),'projects':lib.projects().summaries()}
     class Handler(BaseHTTPRequestHandler):
@@ -427,6 +547,9 @@ def serve(path, port):
                     self.reply(200, packs.reference_plan())
                 elif route == '/api/catalog':
                     self.reply(200,catalog(lib,packs))
+                elif route == '/api/pack-table':
+                    q=parse_qs(urlsplit(self.path).query);raw,name=packs.table(q['id'][0],q['path'][0])
+                    self.reply(200,raw,mimetypes.guess_type(name)[0] or 'application/octet-stream',name)
                 elif route == '/api/project':
                     self.reply(200,lib.projects().get(parse_qs(urlsplit(self.path).query)['id'][0]))
                 elif route == '/api/project-image':
@@ -478,9 +601,21 @@ def serve(path, port):
                 if route == '/api/pack-upload':
                     return self.reply(200, packs.import_zip(self.rfile.read(length), unquote(self.headers.get('X-Pack-Name', '资料包'))))
                 data = json.loads(self.rfile.read(length))
-                if route == '/api/source':
+                if route == '/api/pack-storage':
+                    result=packs.set_storage(data['path'],data.get('copy_existing',True))
+                elif route == '/api/open-directory':
+                    result=packs.open_directory(data['path'])
+                elif route == '/api/site-use':
+                    result=lib.record_site_use(data['url'],data.get('name',''),data.get('work',''),data.get('usage','search'))
+                elif route == '/api/pack-table-open':
+                    result=packs.open_table(data['id'],data['path'])
+                elif route == '/api/source':
                     result = lib.set_source(data)
-                    if lib.projects().active() and data.get('enabled'):lib.projects().set_source(data['id'],True)
+                    if lib.projects().active() and data.get('enabled') and result['scope']!='site':lib.projects().set_source(data['id'],True)
+                elif route == '/api/website-group':
+                    result=lib.edit_website_group(data['name'],data.get('ids'),data.get('old_name',''),data.get('action')=='delete')
+                elif route == '/api/websites-enabled':
+                    result=lib.set_websites_enabled(data['ids'],data['enabled'])
                 elif route == '/api/project-source':
                     if data['enabled']:
                         source=lib.source(data['source_id'],active=False)
@@ -490,6 +625,9 @@ def serve(path, port):
                     result=lib.projects().activate(data['id'])
                 elif route == '/api/project-create':
                     lib.projects().create(data);result=lib.projects().activate(data['id'])
+                elif route == '/api/project-delete':
+                    if data.get('confirmed') is not True:raise ValueError('请确认永久删除项目')
+                    result=lib.projects().delete(data['id'])
                 elif route == '/api/project-temp-library':
                     result=lib.projects().temporary_library(data['id'])
                 elif route == '/api/source-order':
@@ -516,7 +654,7 @@ def serve(path, port):
                 elif route == '/api/pack-role':
                     result=packs.set_role(data['id'],data['role'],data['expected_revision'])
                 elif route == '/api/pack-remove':
-                    result = packs.remove(data['id'])
+                    result = packs.remove(data['id'],data.get('delete_files',False))
                 else:
                     return self.reply(404, {'error': 'not found'})
                 self.reply(200, result)
@@ -533,7 +671,7 @@ def serve(path, port):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--db', default='.lore2art/library.sqlite')
-    parser.add_argument('command', choices=['init','sources','source-plan','set-source','source-reviews','review-source','delete-source','search','ingest','import-ref','refs','get','download','save-style','styles','check-recipe','save-recipe','recipes','serve','pack-list','pack-info','pack-import','reference-plan','project-start','project-list','project-context','record-generation'])
+    parser.add_argument('command', choices=['init','sources','source-plan','set-source','source-reviews','review-source','record-site-use','delete-source','search','ingest','import-ref','refs','get','download','save-style','styles','check-recipe','save-recipe','recipes','serve','pack-list','pack-info','pack-import','reference-plan','project-start','project-list','project-context','record-generation'])
     parser.add_argument('args', nargs='*')
     parser.add_argument('--query', default='')
     parser.add_argument('--port', type=int, default=8765)
@@ -560,6 +698,8 @@ def main():
             body=json.loads(Path(a.args[0]).read_text(encoding='utf-8'));result=lib.projects().record_event(body['project_id'],body)
         elif a.command == 'source-reviews':
             result = lib.source_reviews(a.args[0])
+        elif a.command == 'record-site-use':
+            result=lib.record_site_use(a.args[0],work=a.query)
         elif a.command == 'review-source':
             result = lib.save_source_review(a.args[0],json.loads(Path(a.args[1]).read_text(encoding='utf-8')))
         elif a.command == 'set-source':

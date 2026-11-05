@@ -1,0 +1,1332 @@
+[
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "8b00bf7e9d9b32bfd4f39af30ea168b4fb3b1414f86946f9232629f4524454e8",
+    "fetched_at": "2026-10-30T13:58:48.855577+00:00",
+    "id": "REF-00c94115847fc4ac",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "伊冯",
+        "license": "unknown",
+        "original_file": "伊冯.webp",
+        "role": "unclassified",
+        "sha256": "aedb70aefd16a3167260920410a7d45b33ec2a5c508e29c9c41b8997fc055b00",
+        "verified": false,
+        "package_path": "images/aedb70aefd16a3167260920410a7d45b33ec2a5c508e29c9c41b8997fc055b00.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 15,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "智识 / 敏捷",
+      "干员名": "伊冯",
+      "性格特点": "叛逆天才、追求新潮，好奇心强，科研领域的绝对天才",
+      "武器/词缀": "手铳（大量伤害 / 冻结 / 暴击）",
+      "种族": "瓦伊凡"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 伊冯\n种族: 瓦伊凡\n武器/词缀: 手铳（大量伤害 / 冻结 / 暴击）\n主能力/副能力: 智识 / 敏捷\n性格特点: 叛逆天才、追求新潮，好奇心强，科研领域的绝对天才",
+    "title": "伊冯",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "1e64528d630217c73a2ebdb250b6aa3b2b019506213239198dfd760d56cfcdeb",
+    "fetched_at": "2026-10-30T13:58:48.800567+00:00",
+    "id": "REF-02d5a03a86296872",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "梨诺",
+        "license": "unknown",
+        "original_file": "梨诺.webp",
+        "role": "unclassified",
+        "sha256": "b709ab6fc26245f64b5b61cd7b1708554eaa0386d22fe1d42d1fe7be1071d966",
+        "verified": false,
+        "package_path": "images/b709ab6fc26245f64b5b61cd7b1708554eaa0386d22fe1d42d1fe7be1071d966.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 5,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "意志 / 敏捷",
+      "干员名": "梨诺",
+      "性格特点": "自信耀眼、不惧非议，以舞台为梦想的萨卡兹偶像",
+      "武器/词缀": "长柄武器（治疗 / 增幅）",
+      "种族": "萨卡兹"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 梨诺\n种族: 萨卡兹\n武器/词缀: 长柄武器（治疗 / 增幅）\n主能力/副能力: 意志 / 敏捷\n性格特点: 自信耀眼、不惧非议，以舞台为梦想的萨卡兹偶像",
+    "title": "梨诺",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "23b1a018c58bacc35903a0f9d9f818d062d76a7b13b46d3dc467d72e9c0d0484",
+    "fetched_at": "2026-10-30T13:58:48.810059+00:00",
+    "id": "REF-0592bf5fb94e8af9",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "卡缪",
+        "license": "unknown",
+        "original_file": "卡缪.webp",
+        "role": "unclassified",
+        "sha256": "d933a68a96c7cd37f99ed9c7490f88e55fb5e4e5ba9dca226817b7b75809a85e",
+        "verified": false,
+        "package_path": "images/d933a68a96c7cd37f99ed9c7490f88e55fb5e4e5ba9dca226817b7b75809a85e.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 7,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "敏捷 / 智识",
+      "干员名": "卡缪",
+      "性格特点": "外冷内热、忠诚率直，因过往而疏离，对友人真诚",
+      "武器/词缀": "长柄武器（技力恢复 / 灼热附着 / 连击）",
+      "种族": "萨卡兹"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 卡缪\n种族: 萨卡兹\n武器/词缀: 长柄武器（技力恢复 / 灼热附着 / 连击）\n主能力/副能力: 敏捷 / 智识\n性格特点: 外冷内热、忠诚率直，因过往而疏离，对友人真诚",
+    "title": "卡缪",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "0ae0fda7eb8a2641040aa79ae9c08c5e8df2264b1c67369c8fa1153b4262a9f7",
+    "fetched_at": "2026-10-30T13:58:48.932392+00:00",
+    "id": "REF-0971d3247cc23060",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "昼雪",
+        "license": "unknown",
+        "original_file": "昼雪.webp",
+        "role": "unclassified",
+        "sha256": "3745f006d7a5a6f084f9e8575276b4525625b92a75ee57532f42fa99605b7e52",
+        "verified": false,
+        "package_path": "images/3745f006d7a5a6f084f9e8575276b4525625b92a75ee57532f42fa99605b7e52.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 25,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "力量 / 意志",
+      "干员名": "昼雪",
+      "性格特点": "热爱冰雪、温柔善良，专业冷静，救援专家",
+      "武器/词缀": "双手剑（庇护 / 治疗 / 寒冷附着）",
+      "种族": "乌萨斯"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 昼雪\n种族: 乌萨斯\n武器/词缀: 双手剑（庇护 / 治疗 / 寒冷附着）\n主能力/副能力: 力量 / 意志\n性格特点: 热爱冰雪、温柔善良，专业冷静，救援专家",
+    "title": "昼雪",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "0eeb21eb8b4f870f4c6417612361c6689e4760e296e4c5c9aaa74b82261d535e",
+    "fetched_at": "2026-10-30T13:58:48.873344+00:00",
+    "id": "REF-0af6df9483d72460",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "黎风",
+        "license": "unknown",
+        "original_file": "黎风.webp",
+        "role": "unclassified",
+        "sha256": "77bf4c73fa390696b61b4703fdfd10c58558d1215d458519611f9f48aa44f025",
+        "verified": false,
+        "package_path": "images/77bf4c73fa390696b61b4703fdfd10c58558d1215d458519611f9f48aa44f025.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 17,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "敏捷 / 力量",
+      "干员名": "黎风",
+      "性格特点": "阳光热情、认真成长，渴望承担更多责任的孩子王",
+      "武器/词缀": "长柄武器（倒地 / 物理脆弱 / 连击）",
+      "种族": "阿纳萨"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 黎风\n种族: 阿纳萨\n武器/词缀: 长柄武器（倒地 / 物理脆弱 / 连击）\n主能力/副能力: 敏捷 / 力量\n性格特点: 阳光热情、认真成长，渴望承担更多责任的孩子王",
+    "title": "黎风",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "6e510bbb0e72b03c470afc88f962883c348a24dfce5d4ad78a9e16443371ef8c",
+    "fetched_at": "2026-10-30T13:58:48.891039+00:00",
+    "id": "REF-18202432616fb54c",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "余烬",
+        "license": "unknown",
+        "original_file": "余烬.webp",
+        "role": "unclassified",
+        "sha256": "b6ac7b0d02f9f60f9b18e16ccebf40f46b7497bf84522f2caad6bb54c4173cfb",
+        "verified": false,
+        "package_path": "images/b6ac7b0d02f9f60f9b18e16ccebf40f46b7497bf84522f2caad6bb54c4173cfb.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 19,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "力量 / 意志",
+      "干员名": "余烬",
+      "性格特点": "坚毅不屈、勇往直前，永不退却的堡垒与高墙",
+      "武器/词缀": "双手剑（倒地 / 治疗 / 护盾）",
+      "种族": "萨科塔"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 余烬\n种族: 萨科塔\n武器/词缀: 双手剑（倒地 / 治疗 / 护盾）\n主能力/副能力: 力量 / 意志\n性格特点: 坚毅不屈、勇往直前，永不退却的堡垒与高墙",
+    "title": "余烬",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "f633c31e380b4d477be0cb38bbda30f577f3b438086e3be71a62e3bd003d699a",
+    "fetched_at": "2026-10-30T13:58:48.848094+00:00",
+    "id": "REF-207240559d27005b",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "别礼",
+        "license": "unknown",
+        "original_file": "别礼.webp",
+        "role": "unclassified",
+        "sha256": "1e94a4788ed1e131a27eeb2b7d19709ee7cfccafef49d0cd5e459fa0a8ffd833",
+        "verified": false,
+        "package_path": "images/1e94a4788ed1e131a27eeb2b7d19709ee7cfccafef49d0cd5e459fa0a8ffd833.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 14,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "力量 / 意志",
+      "干员名": "别礼",
+      "性格特点": "善良自卑、认真履约，努力克制食腐者本能的少女",
+      "武器/词缀": "双手剑（大量伤害 / 寒冷附着）",
+      "种族": "萨卡兹"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 别礼\n种族: 萨卡兹\n武器/词缀: 双手剑（大量伤害 / 寒冷附着）\n主能力/副能力: 力量 / 意志\n性格特点: 善良自卑、认真履约，努力克制食腐者本能的少女",
+    "title": "别礼",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "d537bdaf1d9fb4f206818db691d83dbe04846dc74dd72ba67e09d0e819a76203",
+    "fetched_at": "2026-10-30T13:58:48.777067+00:00",
+    "id": "REF-29b6c9f7bae7cea0",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "明河",
+        "license": "unknown",
+        "original_file": "明河.webp",
+        "role": "unclassified",
+        "sha256": "45de137bb8eda850fe505242a5e759b38644464aa052803ed874efcb3aa159da",
+        "verified": false,
+        "package_path": "images/45de137bb8eda850fe505242a5e759b38644464aa052803ed874efcb3aa159da.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 2,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "意志 / 页面未标注",
+      "干员名": "明河",
+      "性格特点": "外冷内热、侠义温柔，寡言重情，愿为苍生执剑开路",
+      "武器/词缀": "单手剑（导电；猛击）",
+      "种族": "龙"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 明河\n种族: 龙\n武器/词缀: 单手剑（导电；猛击）\n主能力/副能力: 意志 / 页面未标注\n性格特点: 外冷内热、侠义温柔，寡言重情，愿为苍生执剑开路",
+    "title": "明河",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "677b61b9470038eeb4bd475073feb4a68e3bea8bd6da47d92e26c1d2225d3c33",
+    "fetched_at": "2026-10-30T13:58:48.990574+00:00",
+    "id": "REF-31d63c7cbd7d3772",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "萤石",
+        "license": "unknown",
+        "original_file": "萤石.webp",
+        "role": "unclassified",
+        "sha256": "7acc4db0d135a6b70327e4d1a64c2abf31464e0168ec221aef0473f701d67f0b",
+        "verified": false,
+        "package_path": "images/7acc4db0d135a6b70327e4d1a64c2abf31464e0168ec221aef0473f701d67f0b.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 33,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "敏捷 / 智识",
+      "干员名": "萤石",
+      "性格特点": "敏锐毒舌、观察力强，擅长用几句话招惹任何人的麻烦制造者",
+      "武器/词缀": "手铳（自然附着 / 寒冷附着）",
+      "种族": "斐迪亚"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 萤石\n种族: 斐迪亚\n武器/词缀: 手铳（自然附着 / 寒冷附着）\n主能力/副能力: 敏捷 / 智识\n性格特点: 敏锐毒舌、观察力强，擅长用几句话招惹任何人的麻烦制造者",
+    "title": "萤石",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "39a9142507bef5a0f0c252e381c60b6216803503ffceb1d9520bd60bde1d10d5",
+    "fetched_at": "2026-10-30T13:58:48.982443+00:00",
+    "id": "REF-36fc2167dee46b3f",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "佩丽卡",
+        "license": "unknown",
+        "original_file": "佩丽卡.webp",
+        "role": "unclassified",
+        "sha256": "eb922bce37df48a8cd59f7a2b3a96fadc64e98e875b0bf3dfbd24c8542e8b5e8",
+        "verified": false,
+        "package_path": "images/eb922bce37df48a8cd59f7a2b3a96fadc64e98e875b0bf3dfbd24c8542e8b5e8.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 31,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "智识 / 意志",
+      "干员名": "佩丽卡",
+      "性格特点": "果断冷静、无私奉献，责任感强，协议技术专家",
+      "武器/词缀": "施术单元（电磁附着 / 导电）",
+      "种族": "黎博利"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 佩丽卡\n种族: 黎博利\n武器/词缀: 施术单元（电磁附着 / 导电）\n主能力/副能力: 智识 / 意志\n性格特点: 果断冷静、无私奉献，责任感强，协议技术专家",
+    "title": "佩丽卡",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "e8349e0d60068fc0bf83ae427123a2e90a48ff8b4f6ff9f3f56a338a004e393f",
+    "fetched_at": "2026-10-30T13:58:48.986663+00:00",
+    "id": "REF-3dcfa2593f0b3915",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "安塔尔",
+        "license": "unknown",
+        "original_file": "安塔尔.webp",
+        "role": "unclassified",
+        "sha256": "79bcf4969a6538ec692cdd9a35194ed10e23aff35a7f8cc8fb76b8a3f9741072",
+        "verified": false,
+        "package_path": "images/79bcf4969a6538ec692cdd9a35194ed10e23aff35a7f8cc8fb76b8a3f9741072.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 32,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "智识 / 力量",
+      "干员名": "安塔尔",
+      "性格特点": "思维跳跃、专注自我，不善社交，源石技艺天才",
+      "武器/词缀": "施术单元（法术脆弱 / 增幅）",
+      "种族": "萨弗拉"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 安塔尔\n种族: 萨弗拉\n武器/词缀: 施术单元（法术脆弱 / 增幅）\n主能力/副能力: 智识 / 力量\n性格特点: 思维跳跃、专注自我，不善社交，源石技艺天才",
+    "title": "安塔尔",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "8b42e9b2e32197c243bfd6d0d1d40876bff68bee268d6ba51c05b44a7542bff5",
+    "fetched_at": "2026-10-30T13:58:48.923899+00:00",
+    "id": "REF-40656f4d28037287",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "大潘",
+        "license": "unknown",
+        "original_file": "大潘.webp",
+        "role": "unclassified",
+        "sha256": "287e25ce543b49dead855166bfd4ab2d8069241f82a951387b8e9fc16ba46ad6",
+        "verified": false,
+        "package_path": "images/287e25ce543b49dead855166bfd4ab2d8069241f82a951387b8e9fc16ba46ad6.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 24,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "力量 / 意志",
+      "干员名": "大潘",
+      "性格特点": "热情开朗、热爱烹饪，豪爽实在，游历四方的厨师",
+      "武器/词缀": "双手剑（大量伤害 / 击飞 / 猛击）",
+      "种族": "乌萨斯"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 大潘\n种族: 乌萨斯\n武器/词缀: 双手剑（大量伤害 / 击飞 / 猛击）\n主能力/副能力: 力量 / 意志\n性格特点: 热情开朗、热爱烹饪，豪爽实在，游历四方的厨师",
+    "title": "大潘",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "4c53434caee8e7b1bdbd8dde9757642c0d65c89b85d38d1383645eeef00124a4",
+    "fetched_at": "2026-10-30T13:58:48.788538+00:00",
+    "id": "REF-520d1f1f6be9a5f8",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "祀",
+        "license": "unknown",
+        "original_file": "祀.webp",
+        "role": "unclassified",
+        "sha256": "50ed730163e24d486ae06392d633eb1e57c638b0fde31b1f75cf08781e67f31d",
+        "verified": false,
+        "package_path": "images/50ed730163e24d486ae06392d633eb1e57c638b0fde31b1f75cf08781e67f31d.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 3,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "智识 / 力量",
+      "干员名": "祀",
+      "性格特点": "随性洒脱、强大神秘，对世界充满好奇与热忱",
+      "武器/词缀": "双手剑（增幅 / 大量伤害 / 寒冷附着）",
+      "种族": "未公开(巨兽代理人)"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 祀\n种族: 未公开(巨兽代理人)\n武器/词缀: 双手剑（增幅 / 大量伤害 / 寒冷附着）\n主能力/副能力: 智识 / 力量\n性格特点: 随性洒脱、强大神秘，对世界充满好奇与热忱",
+    "title": "祀",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "58c612f4162c80639df0014468341b208117a2cca11abe6e7ccc65bffa52d360",
+    "fetched_at": "2026-10-30T13:58:48.861963+00:00",
+    "id": "REF-53f4ef1548514c7b",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "莱万汀",
+        "license": "unknown",
+        "original_file": "莱万汀.webp",
+        "role": "unclassified",
+        "sha256": "f8525ed86622093de581315987a757e35bffef1a220062c49398217d6d1e96b2",
+        "verified": false,
+        "package_path": "images/f8525ed86622093de581315987a757e35bffef1a220062c49398217d6d1e96b2.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 16,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "智识 / 力量",
+      "干员名": "莱万汀",
+      "性格特点": "真诚坦率、独立强大，火焰与冰淇淋的反差萌战士",
+      "武器/词缀": "单手剑（大量伤害 / 燃烧）",
+      "种族": "萨卡兹"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 莱万汀\n种族: 萨卡兹\n武器/词缀: 单手剑（大量伤害 / 燃烧）\n主能力/副能力: 智识 / 力量\n性格特点: 真诚坦率、独立强大，火焰与冰淇淋的反差萌战士",
+    "title": "莱万汀",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "8b8cb31773ebed50155f7bf4e7fbbf1215c7c6b3746a296008e5020218b7fb4f",
+    "fetched_at": "2026-10-30T13:58:48.897685+00:00",
+    "id": "REF-5ce015cb2b8f3e08",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "管理员·女",
+        "license": "unknown",
+        "original_file": "管理员·女.webp",
+        "role": "unclassified",
+        "sha256": "941cf342d41334449507dc314080a9c7904aa17b2d6382c46ae12439ce07100c",
+        "verified": false,
+        "package_path": "images/941cf342d41334449507dc314080a9c7904aa17b2d6382c46ae12439ce07100c.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 20,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "敏捷 / 力量",
+      "干员名": "管理员·女",
+      "性格特点": "神秘深沉、沉睡的救世主，文明的守护者",
+      "武器/词缀": "单手剑（猛击 / 控制）",
+      "种族": "未公开(人类推断)"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 管理员·女\n种族: 未公开(人类推断)\n武器/词缀: 单手剑（猛击 / 控制）\n主能力/副能力: 敏捷 / 力量\n性格特点: 神秘深沉、沉睡的救世主，文明的守护者",
+    "title": "管理员·女",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "4745ee000e661502cb0f8d4a6630fd5d83a665ab63733a66a2bf2d0ad40d7922",
+    "fetched_at": "2026-10-30T13:58:48.815440+00:00",
+    "id": "REF-66521b5f6ce8e2df",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "诀",
+        "license": "unknown",
+        "original_file": "诀.webp",
+        "role": "unclassified",
+        "sha256": "3d20240057da78b5afb52b286a8f1cce027a513fc622600bac7d25a54f109173",
+        "verified": false,
+        "package_path": "images/3d20240057da78b5afb52b286a8f1cce027a513fc622600bac7d25a54f109173.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 8,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "智识 / 意志",
+      "干员名": "诀",
+      "性格特点": "冷峻坚毅、执着复仇，严肃忠诚，心如铸铁行如剑锋",
+      "武器/词缀": "施术单元（自然附着 / 腐蚀 / 控制）",
+      "种族": "黎博利"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 诀\n种族: 黎博利\n武器/词缀: 施术单元（自然附着 / 腐蚀 / 控制）\n主能力/副能力: 智识 / 意志\n性格特点: 冷峻坚毅、执着复仇，严肃忠诚，心如铸铁行如剑锋",
+    "title": "诀",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "46ac6a52eaa53db0f669615a71375e4a1e679e2c559b9a23a5a8e6e4fd741abf",
+    "fetched_at": "2026-10-30T13:58:48.879937+00:00",
+    "id": "REF-6c911f9531888521",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "洁尔佩塔",
+        "license": "unknown",
+        "original_file": "洁尔佩塔.webp",
+        "role": "unclassified",
+        "sha256": "bae5cb0db0587a683d041c864998550ee8f9ce64c7dd398c6e0b77b5eb3bed44",
+        "verified": false,
+        "package_path": "images/bae5cb0db0587a683d041c864998550ee8f9ce64c7dd398c6e0b77b5eb3bed44.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 18,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "意志 / 智识",
+      "干员名": "洁尔佩塔",
+      "性格特点": "开朗乐观、勇于挑战，享受自由，对未来怀抱憧憬",
+      "武器/词缀": "施术单元（法术脆弱 / 自然附着 / 击飞）",
+      "种族": "沃尔珀"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 洁尔佩塔\n种族: 沃尔珀\n武器/词缀: 施术单元（法术脆弱 / 自然附着 / 击飞）\n主能力/副能力: 意志 / 智识\n性格特点: 开朗乐观、勇于挑战，享受自由，对未来怀抱憧憬",
+    "title": "洁尔佩塔",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "157506f65b808df4ed40cbb29f5e0c07acbb229f435c3ad86127e009ce5d9640",
+    "fetched_at": "2026-10-30T13:58:48.970507+00:00",
+    "id": "REF-6e26aaeca683e7ac",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "狼卫",
+        "license": "unknown",
+        "original_file": "狼卫.webp",
+        "role": "unclassified",
+        "sha256": "7b9178a5ecc94fa6be89e6a7dadd53525e549c5f10a81033abc14196d3d271f7",
+        "verified": false,
+        "package_path": "images/7b9178a5ecc94fa6be89e6a7dadd53525e549c5f10a81033abc14196d3d271f7.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 29,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "力量 / 敏捷",
+      "干员名": "狼卫",
+      "性格特点": "成熟内敛、谨慎忠诚，善于隐忍，裂地者佣兵",
+      "武器/词缀": "手铳（灼热附着 / 燃烧）",
+      "种族": "鲁珀"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 狼卫\n种族: 鲁珀\n武器/词缀: 手铳（灼热附着 / 燃烧）\n主能力/副能力: 力量 / 敏捷\n性格特点: 成熟内敛、谨慎忠诚，善于隐忍，裂地者佣兵",
+    "title": "狼卫",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "40ed5f9f419d1a103013713661cd9b32fb0af8197f84993af28a4420426bcc8b",
+    "fetched_at": "2026-10-30T13:58:48.954641+00:00",
+    "id": "REF-74f2509392bfdcfc",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "赛希",
+        "license": "unknown",
+        "original_file": "赛希.webp",
+        "role": "unclassified",
+        "sha256": "290f5b02290d537a046c4ba3eb54de48f1b17cd86db4a55b8ae412dc86f72223",
+        "verified": false,
+        "package_path": "images/290f5b02290d537a046c4ba3eb54de48f1b17cd86db4a55b8ae412dc86f72223.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 27,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "意志 / 智识",
+      "干员名": "赛希",
+      "性格特点": "沉静专注、技术天才，虔诚求知，信息工程专家",
+      "武器/词缀": "施术单元（治疗 / 寒冷附着 / 增幅）",
+      "种族": "萨卡兹"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 赛希\n种族: 萨卡兹\n武器/词缀: 施术单元（治疗 / 寒冷附着 / 增幅）\n主能力/副能力: 意志 / 智识\n性格特点: 沉静专注、技术天才，虔诚求知，信息工程专家",
+    "title": "赛希",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "7195d07a16917490bc0a7d5201a104657cf8f0e77d017a5454074590f45fa505",
+    "fetched_at": "2026-10-30T13:58:48.820162+00:00",
+    "id": "REF-8030706c0b649af1",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "弭弗",
+        "license": "unknown",
+        "original_file": "弭弗.webp",
+        "role": "unclassified",
+        "sha256": "1a2c7f84a30ea2fd5e6ac2dc5d1321f8c4162acfcb3fbfbe2336d8c6daa224e6",
+        "verified": false,
+        "package_path": "images/1a2c7f84a30ea2fd5e6ac2dc5d1321f8c4162acfcb3fbfbe2336d8c6daa224e6.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 9,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "力量 / 意志",
+      "干员名": "弭弗",
+      "性格特点": "热血正义、严厉体贴，重情重义，愿为朋友不惜性命",
+      "武器/词缀": "双手剑（猛击 / 物理脆弱）",
+      "种族": "萨卡兹"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 弭弗\n种族: 萨卡兹\n武器/词缀: 双手剑（猛击 / 物理脆弱）\n主能力/副能力: 力量 / 意志\n性格特点: 热血正义、严厉体贴，重情重义，愿为朋友不惜性命",
+    "title": "弭弗",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "61f746f9a9b0cc42a05481d9efe11dab102d66e73dcabfced92049584250ae3b",
+    "fetched_at": "2026-10-30T13:58:48.942176+00:00",
+    "id": "REF-83e6b6f1b9486dfe",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "艾维文娜",
+        "license": "unknown",
+        "original_file": "艾维文娜.webp",
+        "role": "unclassified",
+        "sha256": "f33b4b579d81caa9b30ddb852a151ec1ec3ea4a6af1a737ae0f214ce995dc0c6",
+        "verified": false,
+        "package_path": "images/f33b4b579d81caa9b30ddb852a151ec1ec3ea4a6af1a737ae0f214ce995dc0c6.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 26,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "意志 / 敏捷",
+      "干员名": "艾维文娜",
+      "性格特点": "成熟圆滑、善于交际，外柔内刚，武装信使",
+      "武器/词缀": "长柄武器（大量伤害 / 法术脆弱）",
+      "种族": "卡特斯"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 艾维文娜\n种族: 卡特斯\n武器/词缀: 长柄武器（大量伤害 / 法术脆弱）\n主能力/副能力: 意志 / 敏捷\n性格特点: 成熟圆滑、善于交际，外柔内刚，武装信使",
+    "title": "艾维文娜",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "e58fbfe5855e33140d354d73ae7948593fbef13f1cc308f74a6ce95245e9de84",
+    "fetched_at": "2026-10-30T13:58:48.999021+00:00",
+    "id": "REF-8bfd90834cd8cbcd",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "卡契尔",
+        "license": "unknown",
+        "original_file": "卡契尔.webp",
+        "role": "unclassified",
+        "sha256": "2621951ac9d810e1e95630fcbe56ce15ee1f48a18671906fc41f73128d99caba",
+        "verified": false,
+        "package_path": "images/2621951ac9d810e1e95630fcbe56ce15ee1f48a18671906fc41f73128d99caba.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 35,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "力量 / 意志",
+      "干员名": "卡契尔",
+      "性格特点": "成熟坚忍、体贴可靠，团队粘合剂， youngest but wisest",
+      "武器/词缀": "双手剑（庇护 / 护盾 / 虚弱）",
+      "种族": "佩洛"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 卡契尔\n种族: 佩洛\n武器/词缀: 双手剑（庇护 / 护盾 / 虚弱）\n主能力/副能力: 力量 / 意志\n性格特点: 成熟坚忍、体贴可靠，团队粘合剂， youngest but wisest",
+    "title": "卡契尔",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "f2b835d344d0a562be167e3e0228b5cb56987e8674c67e4c80e630dfc3dfef59",
+    "fetched_at": "2026-10-30T13:58:49.004901+00:00",
+    "id": "REF-9369933e779a72a9",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "秋栗",
+        "license": "unknown",
+        "original_file": "秋栗.webp",
+        "role": "unclassified",
+        "sha256": "82a8521735b4847190cb431fef37935b8c48e7af22d9ce2457ad5fcef0e38555",
+        "verified": false,
+        "package_path": "images/82a8521735b4847190cb431fef37935b8c48e7af22d9ce2457ad5fcef0e38555.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 36,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "敏捷 / 智识",
+      "干员名": "秋栗",
+      "性格特点": "热忱上进、理想主义，乐于担当，Z7行动组建组者",
+      "武器/词缀": "单手剑（技力恢复 / 灼热附着 / 连击）",
+      "种族": "佩洛"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 秋栗\n种族: 佩洛\n武器/词缀: 单手剑（技力恢复 / 灼热附着 / 连击）\n主能力/副能力: 敏捷 / 智识\n性格特点: 热忱上进、理想主义，乐于担当，Z7行动组建组者",
+    "title": "秋栗",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "25ce7fd3b7761dd904be712f6b2693b47c00776e33c120c27ee336429983c7ad",
+    "fetched_at": "2026-10-30T13:58:48.904161+00:00",
+    "id": "REF-953f164459ef2490",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "管理员·男",
+        "license": "unknown",
+        "original_file": "管理员·男.webp",
+        "role": "unclassified",
+        "sha256": "0a9d40d4bee89b88419bf87ea31391e15da65c7859a6fa86ea626c9a625540e4",
+        "verified": false,
+        "package_path": "images/0a9d40d4bee89b88419bf87ea31391e15da65c7859a6fa86ea626c9a625540e4.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 21,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "敏捷 / 力量",
+      "干员名": "管理员·男",
+      "性格特点": "神秘深沉、沉睡的救世主，文明的守护者",
+      "武器/词缀": "单手剑（猛击 / 控制）",
+      "种族": "未公开(人类推断)"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 管理员·男\n种族: 未公开(人类推断)\n武器/词缀: 单手剑（猛击 / 控制）\n主能力/副能力: 敏捷 / 力量\n性格特点: 神秘深沉、沉睡的救世主，文明的守护者",
+    "title": "管理员·男",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "d4575146a351908976cb2169783a0e69a88746e01b0506253af64c40b82bff5d",
+    "fetched_at": "2026-10-30T13:58:48.963131+00:00",
+    "id": "REF-97fdd2433c543733",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "弧光",
+        "license": "unknown",
+        "original_file": "弧光.webp",
+        "role": "unclassified",
+        "sha256": "1b0c95c3e87e1f0f676878e1d96eec002c6db8fa08afddf7e1581e4992c276b4",
+        "verified": false,
+        "package_path": "images/1b0c95c3e87e1f0f676878e1d96eec002c6db8fa08afddf7e1581e4992c276b4.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 28,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "敏捷 / 智识",
+      "干员名": "弧光",
+      "性格特点": "冷淡直接、善良坚韧，简洁高效，荒野救助者",
+      "武器/词缀": "单手剑（技力恢复 / 电磁附着）",
+      "种族": "库兰塔"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 弧光\n种族: 库兰塔\n武器/词缀: 单手剑（技力恢复 / 电磁附着）\n主能力/副能力: 敏捷 / 智识\n性格特点: 冷淡直接、善良坚韧，简洁高效，荒野救助者",
+    "title": "弧光",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "1fff6ad9e80c18677edb82df7ad54da43e2952e193766fbf7e7621173b36f9ae",
+    "fetched_at": "2026-10-30T13:58:48.824898+00:00",
+    "id": "REF-a55b914e553d96fe",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "庄方宜",
+        "license": "unknown",
+        "original_file": "庄方宜.webp",
+        "role": "unclassified",
+        "sha256": "9587e0eb5454c59a14ead6c2c02247508f432db703ff706876c765987d6efad4",
+        "verified": false,
+        "package_path": "images/9587e0eb5454c59a14ead6c2c02247508f432db703ff706876c765987d6efad4.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 10,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "意志 / 智识",
+      "干员名": "庄方宜",
+      "性格特点": "坚韧负责、领导力强，临危受命，沉稳担当的管代",
+      "武器/词缀": "施术单元（大量伤害 / 导电）",
+      "种族": "麒麟"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 庄方宜\n种族: 麒麟\n武器/词缀: 施术单元（大量伤害 / 导电）\n主能力/副能力: 意志 / 智识\n性格特点: 坚韧负责、领导力强，临危受命，沉稳担当的管代",
+    "title": "庄方宜",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "2c62f74efa7eb7dd1cb5ba170e753c39ffb9f94acfd9015164356399dcf9c6ab",
+    "fetched_at": "2026-10-30T13:58:48.976990+00:00",
+    "id": "REF-aa290aa6f641cc2d",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "陈千语",
+        "license": "unknown",
+        "original_file": "陈千语.webp",
+        "role": "unclassified",
+        "sha256": "d818f6a067f48eaf5f4df6fa3370c5479d4d502de7e5a083614af1265b4df075",
+        "verified": false,
+        "package_path": "images/d818f6a067f48eaf5f4df6fa3370c5479d4d502de7e5a083614af1265b4df075.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 30,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "敏捷 / 力量",
+      "干员名": "陈千语",
+      "性格特点": "乐天热情、行侠仗义，自信开朗，赤霄剑法传人",
+      "武器/词缀": "单手剑（击飞 / 失衡）",
+      "种族": "龙"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 陈千语\n种族: 龙\n武器/词缀: 单手剑（击飞 / 失衡）\n主能力/副能力: 敏捷 / 力量\n性格特点: 乐天热情、行侠仗义，自信开朗，赤霄剑法传人",
+    "title": "陈千语",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "b2b3b1ea7d01d9b0606140272230d0583773ea54ad0da3f5d25f855bf179587b",
+    "fetched_at": "2026-10-30T13:58:48.830894+00:00",
+    "id": "REF-b05a78f517ae3f0e",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "洛茜",
+        "license": "unknown",
+        "original_file": "洛茜.webp",
+        "role": "unclassified",
+        "sha256": "c6ba909ef9dc47dc0d40001733a13951e97399a1e6655afcf24f40aefe456e36",
+        "verified": false,
+        "package_path": "images/c6ba909ef9dc47dc0d40001733a13951e97399a1e6655afcf24f40aefe456e36.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 11,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "敏捷 / 智识",
+      "干员名": "洛茜",
+      "性格特点": "责任感强、憧憬英雄，温柔坚定，愿为氏族变强",
+      "武器/词缀": "单手剑（击飞 / 暴击 / 大量伤害）",
+      "种族": "鲁珀"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 洛茜\n种族: 鲁珀\n武器/词缀: 单手剑（击飞 / 暴击 / 大量伤害）\n主能力/副能力: 敏捷 / 智识\n性格特点: 责任感强、憧憬英雄，温柔坚定，愿为氏族变强",
+    "title": "洛茜",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "adbcf76ff2199e4db64c8c68a70d1cfe16c04f8f386ca2c4403029393ef02717",
+    "fetched_at": "2026-10-30T13:58:48.836229+00:00",
+    "id": "REF-cb1192e2bcbb57c0",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "汤汤",
+        "license": "unknown",
+        "original_file": "汤汤.webp",
+        "role": "unclassified",
+        "sha256": "c8992b80707c7ab4baded05ba3d00f69f271af3536ce648b114c11a27fc0ab08",
+        "verified": false,
+        "package_path": "images/c8992b80707c7ab4baded05ba3d00f69f271af3536ce648b114c11a27fc0ab08.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 12,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "敏捷 / 力量",
+      "干员名": "汤汤",
+      "性格特点": "直爽义气、洒脱不羁，重情重义，认定朋友两肋插刀",
+      "武器/词缀": "手铳（寒冷附着 / 法术脆弱）",
+      "种族": "菲林"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 汤汤\n种族: 菲林\n武器/词缀: 手铳（寒冷附着 / 法术脆弱）\n主能力/副能力: 敏捷 / 力量\n性格特点: 直爽义气、洒脱不羁，重情重义，认定朋友两肋插刀",
+    "title": "汤汤",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "22a190be5bfb6c5f11b25a3dd527039da7a1d21f045eacef26bb20f67371dd46",
+    "fetched_at": "2026-10-30T13:58:48.919718+00:00",
+    "id": "REF-cdeff9e4913f2dff",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "阿列什",
+        "license": "unknown",
+        "original_file": "阿列什.webp",
+        "role": "unclassified",
+        "sha256": "93f4d7a6f735b687301cf9ae66025dbf2b97cec0ac8b9b50096e4a219d3b3b1b",
+        "verified": false,
+        "package_path": "images/93f4d7a6f735b687301cf9ae66025dbf2b97cec0ac8b9b50096e4a219d3b3b1b.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 23,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "力量 / 智识",
+      "干员名": "阿列什",
+      "性格特点": "松弛随性、机智幽默，乐观通透，以钓鳞掩饰过往",
+      "武器/词缀": "单手剑（技力恢复 / 冻结）",
+      "种族": "阿纳缇"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 阿列什\n种族: 阿纳缇\n武器/词缀: 单手剑（技力恢复 / 冻结）\n主能力/副能力: 力量 / 智识\n性格特点: 松弛随性、机智幽默，乐观通透，以钓鳞掩饰过往",
+    "title": "阿列什",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "d03b8e88fba4833436d98729297e3cad8f37db627b0a52306fda154c1fea9e58",
+    "fetched_at": "2026-10-30T13:58:48.795024+00:00",
+    "id": "REF-d36296a70e1dd571",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "艾尔黛拉",
+        "license": "unknown",
+        "original_file": "艾尔黛拉.webp",
+        "role": "unclassified",
+        "sha256": "d406dd7a6fe6860581b602ef7c197db3f3cfee9d0b3f4020a0b4542eb359cad1",
+        "verified": false,
+        "package_path": "images/d406dd7a6fe6860581b602ef7c197db3f3cfee9d0b3f4020a0b4542eb359cad1.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 4,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "智识 / 意志",
+      "干员名": "艾尔黛拉",
+      "性格特点": "谦逊礼貌、乐观坚韧，探索欲强，热爱地质研究",
+      "武器/词缀": "施术单元（治疗 / 腐蚀 / 脆弱）",
+      "种族": "卡普里尼"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 艾尔黛拉\n种族: 卡普里尼\n武器/词缀: 施术单元（治疗 / 腐蚀 / 脆弱）\n主能力/副能力: 智识 / 意志\n性格特点: 谦逊礼貌、乐观坚韧，探索欲强，热爱地质研究",
+    "title": "艾尔黛拉",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "efe489fe99a3b0d8e5744eb0c887fadc6f13282487bd0142f46287508e1fdd7c",
+    "fetched_at": "2026-10-30T13:58:48.911201+00:00",
+    "id": "REF-d3705c77a163136b",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "噗切娜",
+        "license": "unknown",
+        "original_file": "噗切娜.webp",
+        "role": "unclassified",
+        "sha256": "e02462dae45a1bf9af096deb6333987bfb2002a32fb86aadf70b1b09f23c919a",
+        "verified": false,
+        "package_path": "images/e02462dae45a1bf9af096deb6333987bfb2002a32fb86aadf70b1b09f23c919a.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 22,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "力量 / 意志",
+      "干员名": "噗切娜",
+      "性格特点": "热心公益、乐观可爱，嗜睡却坚持为患者奔走",
+      "武器/词缀": "单手剑（庇护 / 自然附着 / 治疗）",
+      "种族": "菲林"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 噗切娜\n种族: 菲林\n武器/词缀: 单手剑（庇护 / 自然附着 / 治疗）\n主能力/副能力: 力量 / 意志\n性格特点: 热心公益、乐观可爱，嗜睡却坚持为患者奔走",
+    "title": "噗切娜",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "c300b4dc67f2473ae847ea2321d1e608918213a772fde990a9bdd31b60c491bb",
+    "fetched_at": "2026-10-30T13:58:48.805242+00:00",
+    "id": "REF-e3803da9ec7519f9",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "提弗洛斯",
+        "license": "unknown",
+        "original_file": "提弗洛斯.webp",
+        "role": "unclassified",
+        "sha256": "047932a11ddfa3d6928b3769be9b0ccb86e60a5e3ad367c4f47588c7b38b34ab",
+        "verified": false,
+        "package_path": "images/047932a11ddfa3d6928b3769be9b0ccb86e60a5e3ad367c4f47588c7b38b34ab.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 6,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "敏捷 / 意志",
+      "干员名": "提弗洛斯",
+      "性格特点": "好奇探索、热爱传说，友善热情，追逐荒野故事",
+      "武器/词缀": "施术单元（大量伤害 / 法术爆发）",
+      "种族": "萨卡兹"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 提弗洛斯\n种族: 萨卡兹\n武器/词缀: 施术单元（大量伤害 / 法术爆发）\n主能力/副能力: 敏捷 / 意志\n性格特点: 好奇探索、热爱传说，友善热情，追逐荒野故事",
+    "title": "提弗洛斯",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "57afd7c4aafc1d652cfd22cf3f9a65c4119df941f10efd884fadd4803cf79b28",
+    "fetched_at": "2026-10-30T13:58:48.994620+00:00",
+    "id": "REF-ec5b286362798a65",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "埃特拉",
+        "license": "unknown",
+        "original_file": "埃特拉.webp",
+        "role": "unclassified",
+        "sha256": "e28f986228061fa173af58597d79d54e79117a9128af0de6df5843a83c989d31",
+        "verified": false,
+        "package_path": "images/e28f986228061fa173af58597d79d54e79117a9128af0de6df5843a83c989d31.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 34,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "意志 / 力量",
+      "干员名": "埃特拉",
+      "性格特点": "不幸体质、温柔善良，渴望安稳，为世界变好而努力",
+      "武器/词缀": "长柄武器（寒冷附着 / 击飞 / 物理脆弱）",
+      "种族": "菲林"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 埃特拉\n种族: 菲林\n武器/词缀: 长柄武器（寒冷附着 / 击飞 / 物理脆弱）\n主能力/副能力: 意志 / 力量\n性格特点: 不幸体质、温柔善良，渴望安稳，为世界变好而努力",
+    "title": "埃特拉",
+    "version": 1
+  },
+  {
+    "collection_note": "图文位置／文件名配对，未证明属性官方正确、图像类型或许可",
+    "content_hash": "1c735af495487dac173810d681cdddb50e70d78273bd17b98cfaa8bb1f1443e9",
+    "fetched_at": "2026-10-30T13:58:48.841916+00:00",
+    "id": "REF-f5ab3da0429791b1",
+    "images": [
+      {
+        "author": "unknown",
+        "caption": "骏卫",
+        "license": "unknown",
+        "original_file": "骏卫.webp",
+        "role": "unclassified",
+        "sha256": "e4949c4b6ca39d9e9e90ddfad8b8756cefb46e14e653b979f3797225b12d0a6e",
+        "verified": false,
+        "package_path": "images/e4949c4b6ca39d9e9e90ddfad8b8756cefb46e14e653b979f3797225b12d0a6e.webp"
+      }
+    ],
+    "inferred_tags": [],
+    "provenance": {
+      "row": 13,
+      "sheet": "干员TAG信息",
+      "source_type": "user-supplied-unverified",
+      "workbook": "干员信息汇总.xlsx",
+      "workbook_sha256": "c2c424c6ebe2c88c655448cd9e5142dff08749a6224a28b723a8b5b457a857b0"
+    },
+    "raw_fields": {
+      "主能力/副能力": "意志 / 敏捷",
+      "干员名": "骏卫",
+      "性格特点": "严谨高效、忠诚可靠，信仰坚定，前线最值得信赖",
+      "武器/词缀": "单手剑（技力恢复 / 碎甲）",
+      "种族": "黎博利"
+    },
+    "source_id": "uploaded-endfield",
+    "tags": [],
+    "text": "干员名: 骏卫\n种族: 黎博利\n武器/词缀: 单手剑（技力恢复 / 碎甲）\n主能力/副能力: 意志 / 敏捷\n性格特点: 严谨高效、忠诚可靠，信仰坚定，前线最值得信赖",
+    "title": "骏卫",
+    "version": 1
+  }
+]

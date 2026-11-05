@@ -35,7 +35,9 @@
     "paint-brush",
     "code",
     "arrow-square-out",
-    "cloud-arrow-down"
+    "cloud-arrow-down",
+    "arrows-clockwise",
+    "table"
   ],
   "license": "MIT",
   "selected_state_exception": {

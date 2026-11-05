@@ -3,16 +3,20 @@ import base64
 import hashlib
 import io
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import sqlite3
 import stat
+import shutil
 import zipfile
 from datetime import datetime, timezone
 from artists import Artists
+from pack_tags import analyze as analyze_tags, normalize as normalize_tags
 
-MAX_UPLOAD = 256 * 1024 * 1024
-MAX_EXPANDED = 512 * 1024 * 1024
+MAX_UPLOAD = 1024 * 1024 * 1024
+MAX_EXPANDED = 2048 * 1024 * 1024
+MAX_FOLDER_BYTES = 256 * 1024 * 1024
 
 
 def safe_member(name):
@@ -35,6 +39,13 @@ class Packs:
             self.db.execute('ALTER TABLE packs ADD COLUMN favorite INTEGER NOT NULL DEFAULT 0')
         if 'face_profile' not in columns:
             self.db.execute("ALTER TABLE packs ADD COLUMN face_profile TEXT NOT NULL DEFAULT '{}'")
+        if 'archive_path' not in columns:
+            self.db.execute("ALTER TABLE packs ADD COLUMN archive_path TEXT NOT NULL DEFAULT ''")
+            for (pid,) in self.db.execute('SELECT id FROM packs').fetchall():
+                self.db.execute('UPDATE packs SET archive_path=? WHERE id=?',(str((self.root/pid/'original.zip').resolve()),pid))
+        self.db.execute('CREATE TABLE IF NOT EXISTS pack_storage (id INTEGER PRIMARY KEY CHECK(id=1), path TEXT NOT NULL)')
+        configured=self.db.execute('SELECT path FROM pack_storage WHERE id=1').fetchone()
+        if configured:self.root=Path(configured[0])
         self.db.execute('''CREATE TABLE IF NOT EXISTS reference_policy (
             id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL,
             foundation_ids TEXT NOT NULL, updated_at TEXT)''')
@@ -45,11 +56,69 @@ class Packs:
         self.db.commit()
         self.artists=Artists(self.db)
 
+    def reclassify(self,pid,force=False):
+        row=self.db.execute('SELECT name,tags,summary,index_json FROM packs WHERE id=?',(pid,)).fetchone()
+        if row is None:raise ValueError('资料包不存在')
+        name,tags,summary,refs=row;tags=json.loads(tags);summary=json.loads(summary)
+        if force or not summary.get('classification'):
+            with zipfile.ZipFile(self.archive_path(pid)) as z:
+                summary['classification']=analyze_tags(z,json.loads(refs),summary.get('prefix',''),name)
+        tags=normalize_tags(tags,summary['classification'])
+        self.db.execute('UPDATE packs SET tags=?,summary=? WHERE id=?',(json.dumps(tags,ensure_ascii=False),json.dumps(summary,ensure_ascii=False),pid));self.db.commit()
+        return self.info(pid)
+
+    def storage(self):
+        return dict(path=str(self.root.resolve()))
+
+    def archive_path(self,pid):
+        row=self.db.execute('SELECT archive_path FROM packs WHERE id=?',(pid,)).fetchone()
+        if row is None:raise ValueError('资料包不存在')
+        return Path(row[0]) if row[0] else self.root/pid/'original.zip'
+
+    def set_storage(self,path,copy_existing=True):
+        if not isinstance(path,str) or not path.strip() or not Path(path).is_absolute():
+            raise ValueError('请填写绝对文件夹路径')
+        if type(copy_existing) is not bool:raise ValueError('复制选项需要布尔值')
+        target=Path(path).resolve()
+        if target.exists() and not target.is_dir():raise ValueError('目标必须是文件夹')
+        target.mkdir(parents=True,exist_ok=True)
+        updates=[]
+        if copy_existing:
+            for (pid,) in self.db.execute('SELECT id FROM packs').fetchall():
+                source=self.archive_path(pid)
+                if not source.is_file():raise ValueError('原资料包文件缺失：'+pid)
+                destination=target/pid/'original.zip'
+                if source.resolve()==destination.resolve():continue
+                destination.parent.mkdir(parents=True,exist_ok=True)
+                if destination.exists():
+                    def digest(p):
+                        h=hashlib.sha256()
+                        with p.open('rb') as f:
+                            for chunk in iter(lambda:f.read(1024*1024),b''):h.update(chunk)
+                        return h.digest()
+                    if digest(source)!=digest(destination):raise ValueError('目标已有不同文件：'+str(destination))
+                else:
+                    shutil.copy2(source,destination)
+                updates.append((str(destination.resolve()),pid))
+        with self.db:
+            self.db.execute('INSERT INTO pack_storage VALUES(1,?) ON CONFLICT(id) DO UPDATE SET path=excluded.path',(str(target),))
+            self.db.executemany('UPDATE packs SET archive_path=? WHERE id=?',updates)
+        self.root=target
+        return dict(path=str(target),copied=len(updates))
+
+    def open_directory(self,path):
+        if not isinstance(path,str) or not Path(path).is_absolute():raise ValueError('请填写绝对文件夹路径')
+        folder=Path(path).resolve()
+        if not folder.is_dir():raise ValueError('文件夹不存在，请先保存路径')
+        if not hasattr(os,'startfile'):raise ValueError('此系统不支持直接打开文件夹')
+        os.startfile(str(folder))
+        return dict(opened=True,path=str(folder))
+
     def list(self):
         result=[]
         for pid,name,tags,summary,favorite,face in self.db.execute('SELECT id,name,tags,summary,favorite,face_profile FROM packs ORDER BY rowid DESC'):
             artists=self.artists.for_pack(pid)
-            result.append(dict(json.loads(summary),id=pid,name=name,tags=self.artists.tags(json.loads(tags),artists),artists=artists,favorite=bool(favorite),face_profile=json.loads(face)))
+            result.append(dict(json.loads(summary),id=pid,name=name,tags=self.artists.tags(normalize_tags(json.loads(tags),json.loads(summary).get('classification')),artists),artists=artists,favorite=bool(favorite),face_profile=json.loads(face)))
         return result
 
     def reference_plan(self):
@@ -61,7 +130,7 @@ class Packs:
                 if pid in catalog:
                     p=catalog[pid]
                     selected.append({k:p[k] for k in ('id','name','status','record_count','image_count','source_ids','artists')})
-                    selected[-1]['archive_path']=str((self.root/pid/'original.zip').resolve())
+                    selected[-1]['archive_path']=str(self.archive_path(pid).resolve())
             return selected
         selected=resolve(json.loads(raw));current=resolve(json.loads(active))
         context=self.lib.projects().context()
@@ -125,11 +194,66 @@ class Packs:
         if result is None:
             raise ValueError('资料包不存在')
         row = self.db.execute('SELECT index_json FROM packs WHERE id=?', (pid,)).fetchone()
-        return dict(result, references=json.loads(row[0]))
+        tables=[]
+        archive=self.archive_path(pid)
+        if archive.is_file():
+            with zipfile.ZipFile(archive) as z:
+                tables=[dict(path=i.filename, name=PurePosixPath(i.filename).name, bytes=i.file_size)
+                        for i in z.infolist() if not i.is_dir() and PurePosixPath(i.filename).suffix.lower() in ('.xlsx','.xls','.csv','.tsv')]
+        return dict(result, references=json.loads(row[0]), tables=tables, archive_path=str(archive.resolve()))
+
+    def table(self, pid, member):
+        pack=self.info(pid)
+        if member not in {t['path'] for t in pack['tables']}:
+            raise ValueError('资料包中不存在该表格')
+        safe_member(member)
+        with zipfile.ZipFile(self.archive_path(pid)) as z:
+            if z.getinfo(member).file_size > 32*1024*1024:
+                raise ValueError('快速打开仅支持32 MiB以内的表格，请下载完整资料包')
+            return z.read(member), PurePosixPath(member).name
+
+    def open_table(self, pid, member):
+        raw,name=self.table(pid,member)
+        if not hasattr(os,'startfile'):
+            raise ValueError('此系统不支持直接打开，请下载表格')
+        folder=self.archive_path(pid).parent/'tables';folder.mkdir(exist_ok=True)
+        target=folder/(hashlib.sha256(raw).hexdigest()[:16]+'_'+name)
+        target.write_bytes(raw)
+        os.startfile(str(target.resolve()))
+        return dict(opened=True,name=name)
+
+    def register_sites(self, pid):
+        """Import provenance homepages, never image CDN URLs or artist links."""
+        from urllib.parse import urlsplit
+        pack=self.info(pid)
+        candidates=[]
+        for ref in pack['references']:
+            candidates.extend(ref.get(k) for k in ('page_url','source_url'))
+            for image in ref.get('images',[]):
+                candidates.extend(image.get(k) for k in ('source_page','page_url'))
+        with zipfile.ZipFile(self.archive_path(pid)) as z:
+            for item in z.infolist():
+                if PurePosixPath(item.filename).name=='来源与采集经验.json' and item.file_size<1_000_000:
+                    try:
+                        data=json.loads(z.read(item))
+                        candidates.extend(s.get('url') for s in data.get('sources',[]) if isinstance(s,dict))
+                        candidates.append(data.get('home'))
+                    except (ValueError,AttributeError):
+                        pass
+        found={}
+        for url in candidates:
+            if not isinstance(url,str):continue
+            try:
+                host=urlsplit(url).hostname
+                if host and host not in found:
+                    found[host]=self.lib.record_site_use(url,work=pack['name'],usage='library-provenance',enabled=False)['id']
+            except ValueError:
+                continue
+        return list(found.values())
 
     def original(self, pid):
         self.info(pid)
-        return self.root / pid / 'original.zip'
+        return self.archive_path(pid)
 
     def update(self, pid, name, tags, face_profile=None):
         self.info(pid)
@@ -137,7 +261,7 @@ class Packs:
             raise ValueError('资料包名称需为 1–200 个字符')
         if not isinstance(tags, list) or len(tags) > 40 or any(not isinstance(t, str) or not t.strip() or len(t) > 80 for t in tags):
             raise ValueError('标签需为最多40个非空短文本')
-        tags = list(dict.fromkeys(t.strip() for t in tags))
+        tags = normalize_tags(tags,self.info(pid).get('classification'))
         if face_profile is not None:
             keys={'features','bone_structure','coloring','lighting'}
             if not isinstance(face_profile,dict) or set(face_profile)-keys or any(not isinstance(v,str) or len(v)>5000 for v in face_profile.values()):
@@ -147,8 +271,20 @@ class Packs:
         self.db.commit()
         return self.info(pid)
 
-    def remove(self, pid):
+    def remove(self, pid, delete_files=False):
         self.info(pid)
+        if type(delete_files) is not bool:raise ValueError('删除文件选项需要布尔值')
+        if delete_files:
+            archive=self.archive_path(pid)
+            folder=archive.parent
+            # Only remove this managed pack directory, never the storage root or
+            # a user-supplied source archive outside the content-addressed folder.
+            if not re.fullmatch(r'PACK-[0-9a-f]{64}',pid) or archive.name!='original.zip' or folder.name!=pid or folder.is_symlink() or archive.is_symlink():
+                raise ValueError('无法验证资料包文件目录，拒绝删除文件')
+            resolved=folder.resolve()
+            if resolved.name!=pid or resolved.parent==resolved:
+                raise ValueError('无效的资料包删除路径')
+            if folder.exists():shutil.rmtree(resolved)
         with self.db:
             row = self.db.execute('SELECT revision,foundation_ids,active_ids FROM reference_policy WHERE id=1').fetchone()
             ids = json.loads(row[1])
@@ -157,13 +293,21 @@ class Packs:
                 self.db.execute('UPDATE reference_policy SET revision=?,foundation_ids=?,active_ids=?,updated_at=? WHERE id=1',
                                 (row[0]+1,json.dumps([i for i in ids if i!=pid]),json.dumps([i for i in active if i!=pid]),datetime.now(timezone.utc).isoformat()))
             self.db.execute('DELETE FROM packs WHERE id=?', (pid,))
-        return {'removed': pid, 'original_retained': True}
+        for project in self.lib.projects().all():
+            changed=False
+            for key in ('active_pack_ids','foundation_pack_ids'):
+                if pid in project.get(key,[]):
+                    project[key]=[value for value in project[key] if value!=pid];changed=True
+            if changed:self.lib.projects().save(project)
+        return {'removed': pid, 'original_retained': not delete_files}
 
     def import_zip(self, data, name):
         if not 0 < len(data) <= MAX_UPLOAD:
-            raise ValueError('ZIP 大小需在 1 字节到 256 MiB 之间')
+            raise ValueError('ZIP 大小需在 1 字节到 1 GiB 之间')
         pid = 'PACK-' + hashlib.sha256(data).hexdigest()
         if self.db.execute('SELECT 1 FROM packs WHERE id=?', (pid,)).fetchone():
+            self.reclassify(pid)
+            self.register_sites(pid)
             return dict(self.info(pid), duplicate=True)
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             infos = z.infolist()
@@ -239,7 +383,7 @@ class Packs:
                     raw_tags = catalog.get('tags', [])
                     if isinstance(raw_tags, list):
                         tags = list(dict.fromkeys(t.strip()[:80] for t in raw_tags[:40] if isinstance(t, str) and t.strip()))
-        self.db.execute('INSERT INTO packs(id,name,tags,summary,index_json) VALUES(?,?,?,?,?)', (pid, display_name, json.dumps(tags, ensure_ascii=False), json.dumps(summary, ensure_ascii=False), json.dumps(refs, ensure_ascii=False)))
+        self.db.execute('INSERT INTO packs(id,name,tags,summary,index_json,archive_path) VALUES(?,?,?,?,?,?)', (pid, display_name, json.dumps(tags, ensure_ascii=False), json.dumps(summary, ensure_ascii=False), json.dumps(refs, ensure_ascii=False),str((folder/'original.zip').resolve())))
         self.db.commit()
         if 'catalog' in locals() and isinstance(catalog,dict) and catalog.get('format_version')==1:
             if isinstance(catalog.get('face_profile'),dict):self.update(pid,display_name,tags,catalog['face_profile'])
@@ -250,6 +394,8 @@ class Packs:
                     if isinstance(artist,dict):
                         link=next((x for x in links if isinstance(x,dict) and x.get('artist_id')==artist.get('id')),None)
                         if link:self.artists.link(pid,artist,link.get('role','角色设计／主要原画'),link.get('scope','资料包主画风'))
+        self.reclassify(pid)
+        self.register_sites(pid)
         return self.info(pid)
 
     def import_folder(self, files, name):
@@ -266,7 +412,7 @@ class Packs:
                 paths.add(path)
                 content = base64.b64decode(item['data'], validate=True)
                 total += len(content)
-                if total > MAX_UPLOAD:
+                if total > MAX_FOLDER_BYTES:
                     raise ValueError('文件夹原始文件总量超过256 MiB')
                 # Fixed timestamp makes repeated folder imports deduplicate.
                 info = zipfile.ZipInfo(path, date_time=(1980, 1, 1, 0, 0, 0))
@@ -293,5 +439,5 @@ class Packs:
                     out.writestr(item, original.read(item.filename))
             artists=[{k:v for k,v in a.items() if k not in ('role','scope')} for a in pack['artists']]
             links=[{k:a[k] for k in ('role','scope')}|{'artist_id':a['id']} for a in pack['artists']]
-            out.writestr('lore2art-catalog.json', json.dumps({'format_version':1,'name':pack['name'],'tags':pack['tags'],'artists':artists,'artist_links':links,'face_profile':pack['face_profile']},ensure_ascii=False,indent=2))
+            out.writestr('lore2art-catalog.json', json.dumps({'format_version':1,'name':pack['name'],'tags':pack['tags'],'artists':artists,'artist_links':links,'face_profile':pack['face_profile'],'classification':pack.get('classification',{})},ensure_ascii=False,indent=2))
         return stream.getvalue()

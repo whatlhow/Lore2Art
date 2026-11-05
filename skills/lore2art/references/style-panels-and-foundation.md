@@ -90,3 +90,12 @@ UI现已实现独立可折叠的基础库面板：从已导入包一键切换、
 | Roblox资产 | 明确贴图/服装/道具/建筑/可动角色；按类型制作UV、网格、材质、骨架/权重与碰撞，Studio导入检查 | 概念图或贴图不能冒称可用3D资产；头像与配件有额外平台规范 |
 
 平台参考（执行时重新核实具体版本）：[Minecraft Bedrock皮肤包](https://learn.microsoft.com/en-us/minecraft/creator/documents/packagingaskinpack?view=minecraft-bedrock-stable)、[Bedrock资源包](https://learn.microsoft.com/en-us/minecraft/creator/documents/resourcepack?view=minecraft-bedrock-stable)、[Roblox自定义3D资产](https://create.roblox.com/docs/art/modeling)、[Roblox贴图规范](https://create.roblox.com/docs/art/modeling/texture-specifications)。以上不是Java版规范。当前项目没有实现Minecraft/Roblox生产导出适配器或游戏内验收。
+
+
+## 分维度选库的交互边界（2026-11-01用户澄清）
+
+拆开五官、骨相、上色与光影，是为了分别为各维度分配一个或多个资料包、确立该维度内的权重与作用范围，不是让用户在“面部画法资料”里手填四段术语描述。选库、排序和权重属于当前生成项目的引用方案；同一包可用于多个维度，其权重各自独立。包的风格观察可由AI看图后附证据记录，作为可复核分析，不能冒充已经实现的分维度路由或权重执行。
+
+现有资料包详情的face_profile四个文本框仅是旧的描述元数据，不符合这项交互要求；在项目的分维度选库与权重界面真正实现并接入生成配方前，不得宣称它们已具有该功能。基础库仍按具体缺口补充，不默认摊入每个维度。
+
+资料包是可检索的本地容器，不作为ZIP直接交给图像生成器。先检索图文索引、解包并打开选中的原图，再将实际图像路径传入工具。不能把压缩成一个ZIP/文档解释为绕过图像输入限制。当前工具的num_last_images_to_include最多5张近期会话图。2026-11-02实测，referenced_image_paths传8个本地文件被参数校验拒绝，错误明确最多5个路径；随后以5个文件成功生成。可将多个原图排成清晰参考板，但须记录实际输入文件、每板的原图与位置，检查缩放后的可读性；不能声称参考板等于逐张原图全分辨率输入，也不由此断言其他接口的上限。

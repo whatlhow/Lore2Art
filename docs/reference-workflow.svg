@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="570" viewBox="0 0 960 570" role="img" aria-labelledby="title desc">
+<title id="title">迁移指定作品的美术风格</title><desc id="desc">描述并指名作品，保存可复用图文库。多个作品库经AI匹配形成一个角色，绿色基础库按需补充。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10" fill="#90afc8"/></marker></defs>
+<rect width="960" height="570" rx="18" fill="#141e2c"/>
+<g font-family="system-ui,Microsoft YaHei,sans-serif" fill="#dce5f0">
+<text x="32" y="45" font-size="25" font-weight="600">迁移指定作品的美术风格</text>
+<g fill="#1d3045" stroke="#506b84"><rect x="32" y="78" width="390" height="104" rx="12"/><rect x="510" y="78" width="418" height="104" rx="12"/></g>
+<text x="52" y="110" font-size="20">① 一句话描述，并指名作品</text><text x="52" y="140" font-size="15" fill="#b5c8d9">以性格与文字为主，也可以提供整篇小说。</text><text x="52" y="164" font-size="15" fill="#b5c8d9">在选择作品时，明确想要的风格。</text>
+<path d="M438 130H493" stroke="#90afc8" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="530" y="110" font-size="20">② 保存图文资料库</text><text x="530" y="140" font-size="15" fill="#b5c8d9">自动检索对应作品，整理人物资料与原图。</text><text x="530" y="164" font-size="15" fill="#b5c8d9">建库较耗时，保存后可在未来复用。</text>
+<path d="M718 193V217H300V239" fill="none" stroke="#65758a" stroke-width="2" stroke-dasharray="5 6" opacity=".55" marker-end="url(#arrow)"/>
+<rect x="32" y="246" width="566" height="278" rx="12" fill="#172330" stroke="#3d4a5b" stroke-dasharray="5 6"/>
+<text x="52" y="276" font-size="15" fill="#8598ae">AI 内部匹配</text>
+<g stroke="#80a5c6" stroke-width="2" fill="#263e56"><path d="M75 305h104v82H75q-15-5-15-15v-53q0-14 15-14Z"/><path d="M76 305v82M77 376h101" fill="none"/><path d="M75 422h104v82H75q-15-5-15-15v-53q0-14 15-14Z"/><path d="M76 422v82M77 493h101" fill="none"/></g>
+<text x="91" y="351" font-size="17">作品库 A</text><text x="91" y="468" font-size="17">作品库 B</text>
+<g fill="none" stroke="#65798d" stroke-width="2" opacity=".65"><path d="M193 346H279V405H325"/><path d="M193 463H279V405"/></g>
+<g fill="#24313e" stroke="#65798d" opacity=".65"><rect x="333" y="316" width="214" height="56" rx="9"/><rect x="333" y="387" width="214" height="56" rx="9"/></g>
+<text x="349" y="350" font-size="15" fill="#9bacbc">五官 · 骨相 · 上色 · 光影</text><text x="349" y="421" font-size="15" fill="#9bacbc">服装 · 姿态 · ……</text>
+<rect x="333" y="473" width="214" height="38" rx="8" fill="#1b3c35" stroke="#579780"/><text x="440" y="498" text-anchor="middle" font-size="16" fill="#b8dfd1">基础资料库 · 按需补充</text><path d="M440 473V449" stroke="#72ad99" stroke-dasharray="4 4" stroke-width="2"/>
+<path d="M598 405H652" stroke="#90afc8" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="666" y="246" width="262" height="278" rx="12" fill="#1b2b3e" stroke="#58748f"/><text x="686" y="278" font-size="20">③ 产出</text>
+<rect x="730" y="297" width="134" height="190" rx="9" fill="#edf0f2"/>
+<g transform="translate(755 309)" stroke="#34445a" stroke-width="2" stroke-linejoin="round"><path d="M23 23Q19 0 38 0Q58 0 56 24L48 33H29Z" fill="#596578"/><path d="M26 16Q37 4 53 15L52 29Q48 40 38 40Q29 36 26 28Z" fill="#d7bfa6"/><path d="M31 38L24 44L7 53L18 88L9 143L39 151L66 143L58 87L65 52L48 44L46 38" fill="#707c9a"/><path d="M30 44L39 56L48 44L48 93H27Z" fill="#e3ded1"/><path d="M26 94L14 145L31 148L40 101L49 149L64 145L51 94Z" fill="#3a465a"/><path d="M15 145L9 162L30 162L31 148M49 149L52 162H73L64 145" fill="#30394a"/><path d="M9 54L0 87L-7 101L1 106L14 88L20 63M63 54L72 75L81 65L88 69L75 88L64 83L56 65" fill="#707c9a"/><path d="M-7 101L-10 108L-6 112L1 106M81 65L82 59L87 57L88 69" fill="#d7bfa6"/></g>
+<text x="797" y="511" text-anchor="middle" font-size="15" fill="#b5c8d9">多个库 → 一个形象</text>
+<text x="32" y="555" font-size="14" fill="#9eb8b0">基础库补画工、技法与美学设计基础；主风格保留裁决权。</text>
+</g></svg>

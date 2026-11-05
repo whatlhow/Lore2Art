@@ -50,10 +50,10 @@ class PackTests(unittest.TestCase):
         duplicate = self.packs.import_zip(data, '另一个文件名')
         self.assertTrue(duplicate['duplicate'])
         self.assertEqual(duplicate['name'], '自定义名称')
-        self.assertEqual(duplicate['tags'], ['JOJO', '角色'])
+        self.assertEqual(duplicate['tags'], ['角色库', '名录待核', 'PNG', 'JOJO'])
         copied = self.packs.import_zip(self.packs.export(result['id']), '导出.zip')
         self.assertEqual(copied['name'], '自定义名称')
-        self.assertEqual(copied['tags'], ['JOJO', '角色'])
+        self.assertEqual(copied['tags'], ['角色库', '名录待核', 'PNG', 'JOJO'])
 
     def test_folder_import_works_with_unknown_legacy_layout_and_deduplicates(self):
         files = [{'path': '旧作品/角色.png', 'data': base64.b64encode(PNG).decode()},
