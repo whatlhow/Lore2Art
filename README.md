@@ -4,9 +4,34 @@
 
 # Lore2Art
 
-**为 AI 美术创作整理参考图的本地资料库。** 把作品设定、原图和出处存成可复用的资料库，再为五官、服装、姿态等指定参考。
+一句话一张稿，**为 AI 美术创作建立资料库，自动匹配参考图。**
+
+先用资料库自动选图，跳过漫长又无聊的手动垫图。一次也可以生成四名系列角色，在同一张图里比较身高、剪影和职业差异。
 
 [下载完整版 v0.9.0](dist/lore2art-plugin-v0.9.0.zip) · [看图文工作流](docs/REFERENCE_WORKFLOW.md)
+
+## 创作案例
+
+| 鲨鱼头 | 绿发红瞳水手服少女 |
+| --- | --- |
+| <img src="assets/examples/shark-head.png" alt="鲨鱼头角色定妆照" width="320"> | <img src="assets/examples/green-sailor.png" alt="绿发红瞳水手服少女全身稿" width="320"> |
+
+**船长四人组** · 参考《明日方舟：终末地》资料库的系列立绘
+
+用资料库替代长篇风格提示词。保留同一组角色设定，切换或补充参考库，就可以比较不同版本的剪影、服装和配色。
+
+<table>
+  <tr>
+    <td rowspan="2" width="22%"><img src="assets/examples/crew-coldfront.jpg" alt="冷锋方向四人组" width="180"><br><sub>冷锋方向</sub></td>
+    <td rowspan="2" width="56%"><img src="assets/examples/endfield-crew.jpg" alt="参考终末地创作的船长四人组主图" width="500"><br><strong>主图 · 终末地资料库参考</strong></td>
+    <td width="22%"><img src="assets/examples/crew-early.jpg" alt="船长四人组的早期探索" width="180"><br><sub>早期探索</sub></td>
+  </tr>
+  <tr>
+    <td><img src="assets/examples/crew-divinity.jpg" alt="神性方向四人组" width="180"><br><sub>神性方向</sub></td>
+  </tr>
+</table>
+
+<sub>以上案例创作于 GPT‑6 Sol、GPT‑6.1 与 GPT Image 2 时期。</sub>
 
 ## 打开资料库面板
 
