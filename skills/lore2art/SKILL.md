@@ -26,7 +26,7 @@ description: 每次从当前创作意图重新寻找百科或资料源，采集�
 
 ## 工具与目录
 
-每个明确的新生成任务先用UI“新建项目”或`project-start`建立独立来源与主库/基础库选择；局部修订留在原项目。开始前读`project-context`、`reference-plan`和两种`source-plan`，不把历史登记或收藏等同本轮启用。每次实际生图后执行`record-generation`登记真实图片输入、输出与提示词；UI切换“百科网站／项目引用库”查看当前项目选库；历史输入输出在项目记录中查看，已移除一键添加历史临时库的UI入口。操作格式与边界见[项目与生产记录](references/project-production.md)。
+每个明确的新生成任务先用UI“新建项目”或`project-start`建立独立来源与主库/基础库选择；局部修订留在原项目。开始前读`project-context`、`reference-plan`和两种`source-plan`，不把历史登记或收藏等同本轮启用。每次实际生图后执行`record-generation`登记真实图片输入、输出与提示词，并传入 `image_metadata`，将本轮实际使用的引用库和基础库原名写入归档 PNG；向用户交付带元数据的归档 PNG。UI切换“百科网站／项目引用库”查看当前项目选库；历史输入输出在项目记录中查看，已移除一键添加历史临时库的UI入口。操作格式与边界见[项目与生产记录](references/project-production.md)。
 
 此目录可直接安装为 Claude Code 的项目 skill（见仓库 README），不依赖 MCP。先定位本 SKILL.md 所在目录，用其中的 `scripts/lore.py`，不要假定用户项目的工作目录。Python 3.10+，标准库即可。独立本地界面可运行 `python <skill目录>/start-ui.py`，说明见 LOCAL-START.md。
 

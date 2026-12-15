@@ -4,6 +4,18 @@
   "description": "Lore2Art visual reference workflow for DeepSeek Harness",
   "type": "module",
   "main": "./harness/index.js",
-  "files": ["harness/", "cordis.patch.yml", "skills/lore2art/", "assets/branding/lore2art-plugin.png"],
-  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+  "files": [
+    "harness/",
+    "cordis.patch.yml",
+    "skills/lore2art/",
+    "assets/branding/lore2art-plugin.png",
+    "scripts/stop-lore2art.ps1",
+    "启动Lore2Art.bat",
+    "停止Lore2Art.bat"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
 }

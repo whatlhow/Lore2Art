@@ -12,9 +12,9 @@
 
 ## 创作案例
 
-| 鲨鱼头 | 绿发红瞳水手服少女 |
-| --- | --- |
-| <img src="assets/examples/shark-head.png" alt="鲨鱼头角色定妆照" width="320"> | <img src="assets/examples/green-sailor.png" alt="绿发红瞳水手服少女全身稿" width="320"> |
+| 鲨鱼头 | 艾默拉 | 绿发红瞳水手服少女 |
+| --- | --- | --- |
+| <img src="assets/examples/shark-head.png" alt="鲨鱼头角色定妆照" width="240"> | <img src="assets/examples/amora.png" alt="年轻艾默拉定妆照，五指修正版" width="240"> | <img src="assets/examples/green-sailor.png" alt="绿发红瞳水手服少女上半身稿" width="240"> |
 
 **船长四人组** · 参考《明日方舟：终末地》资料库的系列立绘
 
@@ -68,6 +68,12 @@ AI 会先查适合本轮的现有资料库，按需补充或建库，再选图�
 这套方法也适用于工业设计。想借鉴博朗（Braun）的产品设计，可以让 AI 收集收音机、剃须刀等产品的照片和设计资料，再在做新产品概念时调用，用来参考外壳比例、旋钮布局和材质搭配。
 
 **模型建议**　如果 Codex 提供 GPT-6 Sol，可用它建库。遇到来源分散、需要核对原图或筛选代表作的任务，可以适当提高推理强度。
+
+## DeepSeek Harness
+
+下载 [Harness 版 v0.9.0](dist/lore2art-harness-0.9.0.tgz)，在 DSH 的「设置 → 插件 → 添加」填入该文件的绝对路径，然后重启对应的配置。也可用 `dsh plugin add <TGZ绝对路径>` 安装。
+
+Lore2Art 负责建库、选图和记录引用。要在 DSH 对话里出图，再启用能读取工作区参考图的生图工具，例如配置了 Seedream 的 [dsh-image-gen](https://github.com/shanliuling/dsh-image-gen)。生成后，Lore2Art 可为归档 PNG 写入引用库名称，并在本地面板读取。
 
 ## 其他下载
 

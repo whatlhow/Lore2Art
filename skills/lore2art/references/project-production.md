@@ -25,12 +25,14 @@ python scripts/lore.py --db <数据目录>/library.sqlite reference-plan
 宿主调用生成工具后，依据真实调用参数和返回文件填记录，不能根据提示词里的作品名、候选清单或UI勾选推断“实际用了”。把图像保存到数据目录，再登记：
 
 ```json
-{"project_id":"PRJ-new-character","id":"g1","title":"初稿","tool":"实际工具名","actual_input_paths":["<绝对路径/参考.png>"],"output_paths":["<绝对路径/生成.png>"],"prompt_file":"<绝对路径/提示词.txt>"}
+{"project_id":"PRJ-new-character","id":"g1","title":"初稿","tool":"实际工具名","actual_input_paths":["<绝对路径/参考.png>"],"output_paths":["<绝对路径/生成.png>"],"image_metadata":{"reference_libraries":["实际引用库原名"],"foundation_libraries":[]},"prompt_file":"<绝对路径/提示词.txt>"}
 ```
 
 ```sh
 python scripts/lore.py --db <数据目录>/library.sqlite record-generation <记录.json>
 ```
+
+`image_metadata` 的两组名称只填实际传入的原图或参考板所使用的资料库原名，包含通过参考板传入的库。未使用的一组填空列表，选中但未用于生图的库不登记。交付时使用项目归档的 PNG，其中写入这两组名称，源图保持原样。可用顶部设置右侧的「读取图片元数据」在本机查看。
 
 文件归档于`projects/<项目ID>/`：project.json、assets、generations、prompts；图像按哈希去重，保留原文件名。编辑时输入的上轮生成图仍标生成稿。回填旧日志标`recorded_from_existing_log:true`，不能冒称旧图由新UI生产。此接口没有自动拦截宿主生图调用、唤醒空闲智能体或修改已提交任务。
 

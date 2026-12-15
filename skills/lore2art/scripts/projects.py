@@ -7,6 +7,8 @@ import shutil
 from datetime import datetime, timezone
 import zipfile
 
+from png_metadata import embed_reference_metadata, reference_metadata
+
 
 class Projects:
     def __init__(self,lib):
@@ -105,18 +107,26 @@ class Projects:
 
     def record_event(self,pid,event):
         project=self.get(pid);assets={a['sha256']:a for a in project['assets']};folder=self.root/pid
+        metadata = event.get('image_metadata')
+        if metadata is not None:
+            metadata = reference_metadata(metadata)
         def materialize(path,kind):
             path=Path(path).resolve()
             if not path.is_relative_to(self.lib.path.parent) or path.suffix.lower() not in ('.png','.jpg','.jpeg','.webp'):
                 raise ValueError('项目图像必须来自本地资料目录')
-            digest=hashlib.sha256(path.read_bytes()).hexdigest()
+            data = path.read_bytes()
+            if metadata is not None and kind == 'generated' and path.suffix.lower() == '.png':
+                data = embed_reference_metadata(data, metadata)
+            digest=hashlib.sha256(data).hexdigest()
             if digest not in assets:
                 relative='assets/'+path.name
                 if any(a['file']==relative for a in assets.values()):relative='assets/'+path.stem+'_'+digest[:10]+path.suffix
-                target=folder/relative;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(path,target)
+                target=folder/relative;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
                 assets[digest]={'sha256':digest,'file':relative,'name':path.name,'kind':kind,'original_path':str(path)}
             return {'sha256':digest,'name':path.name,'kind':assets[digest]['kind']}
         item=dict(event)
+        if metadata is not None:
+            item['image_metadata'] = metadata
         if not isinstance(item.get('id'),str):raise ValueError('生成记录需要ID')
         item['inputs']=[materialize(p,'reference') for p in event.get('actual_input_paths',[])]
         item['outputs']=[materialize(p,'generated') for p in event.get('output_paths',[])]
