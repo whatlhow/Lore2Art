@@ -71,7 +71,7 @@ AI 会先查适合本轮的现有资料库，按需补充或建库，再选图�
 
 ## DeepSeek Harness
 
-下载 [Harness 版 v0.9.0](dist/lore2art-harness-0.9.0.tgz)，在 DSH 的「设置 → 插件 → 添加」填入该文件的绝对路径，然后重启对应的配置。也可用 `dsh plugin add <TGZ绝对路径>` 安装。
+该版本作者未做实际测试，仅提供。下载 [Harness 版 v0.9.0](dist/lore2art-harness-0.9.0.tgz)，在 DSH 的「设置 → 插件 → 添加」填入该文件的绝对路径，然后重启对应的配置。也可用 `dsh plugin add <TGZ绝对路径>` 安装。
 
 Lore2Art 负责建库、选图和记录引用。要在 DSH 对话里出图，再启用能读取工作区参考图的生图工具，例如配置了 Seedream 的 [dsh-image-gen](https://github.com/shanliuling/dsh-image-gen)。生成后，Lore2Art 可为归档 PNG 写入引用库名称，并在本地面板读取。
 
