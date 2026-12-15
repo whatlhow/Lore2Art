@@ -27,7 +27,7 @@ class ArtistTests(unittest.TestCase):
         self.assertEqual(self.packs.info(a)['artists'][0]['id'],self.packs.info(b)['artists'][0]['id'])
         self.packs.update(a,'甲库',['左','Hidari','画师：左','角色','角色'])
         tags=self.packs.info(a)['tags']
-        self.assertEqual(tags,['角色库','名录待核','PNG','画师：左（Hidari）'])
+        self.assertEqual(tags,['角色库','名录待核','无透明图','画师：左（Hidari）'])
         self.packs.remove(a)
         self.assertEqual(len(self.packs.info(b)['artists']),1)
 

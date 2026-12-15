@@ -33,7 +33,7 @@ class BuiltinSitesTests(unittest.TestCase):
  def test_builtin_examples_idempotent_and_deduplicated(self):
   with tempfile.TemporaryDirectory() as tmp:
    lib=Library(Path(tmp)/'library.sqlite');lib.init()
-   sites=[s for s in lib.sources() if s['scope']=='site'];self.assertEqual(len(sites),5);self.assertFalse(any(s['enabled'] for s in sites))
+   sites=[s for s in lib.sources() if s['scope']=='site'];self.assertEqual(len(sites),5);self.assertTrue(all(s['enabled'] for s in sites))
    source=next(s for s in sites if s['name']=='萌娘百科');lib.set_source(dict(source,enabled=True,group_name='收藏源',text_priority=2))
    lib.ensure_builtin_sites();lib.record_site_use('https://mobile.moegirl.org.cn/电影作品',work='电影');lib.record_site_use('https://zh.moegirl.org.cn/传统非遗',work='传统非遗')
    self.assertEqual(len([s for s in lib.sources() if s['scope']=='site']),5)

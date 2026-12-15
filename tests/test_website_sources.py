@@ -10,6 +10,7 @@ class WebsiteSourcesTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
         self.lib=Library(Path(self.tmp.name)/'library.sqlite');self.lib.init()
+        self.lib.set_websites_enabled([s['id'] for s in self.lib.sources() if s['group_name']=='内置示例'], False)
 
     def tearDown(self):
         self.lib.db.close();self.tmp.cleanup()

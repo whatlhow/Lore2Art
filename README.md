@@ -4,9 +4,11 @@
 
 # Lore2Art
 
+**本地美术参考面板**可管理资料包、百科源和项目引用库。在 Codex 中使用插件时说「打开 Lore2Art 面板」，或按[本机启动指南](skills/lore2art/LOCAL-START.md)打开浏览器。下载入口见下方 [Codex 插件](#codex-插件)。
+
 想了解资料库如何参与创作？阅读图文指南：[从作品选择、用户风格聚类到分板块参考与基础库补缺](docs/REFERENCE_WORKFLOW.md)。UI 的项目引用库中也可点击“这是什么”查看简明说明。
 
-上一版技能发布为 **V1-GUI**，包含V11的独立生成项目、真实引用历史与临时库复用；作品资料继续采用V3图文质量规范。此前少量参考包及出图归档为V1，见 [版本记录](VERSIONS.md)。具体工作方法见 [作品库与匹配](skills/lore2art/references/library-matching.md) 和 [资料质量与影响](skills/lore2art/references/quality-and-influence.md)。本机清理后的AI读取入口为 `.lore2art/libraries/Echoes_V3/AI读取说明.md`，仍有明确的资料与高清图缺失。Echoes单站采集器可运行：
+上一版技能发布为 **V1-GUI**，包含第十一次迭代的独立生成项目、真实引用历史与临时库复用；作品资料继续采用V3图文质量规范。此前少量参考包及出图归档为V1，见 [版本记录](VERSIONS.md)。具体工作方法见 [作品库与匹配](skills/lore2art/references/library-matching.md) 和 [资料质量与影响](skills/lore2art/references/quality-and-influence.md)。本机清理后的AI读取入口为 `.lore2art/libraries/Echoes_V3/AI读取说明.md`，仍有明确的资料与高清图缺失。Echoes单站采集器可运行：
 
 ```sh
 python skills/lore2art/scripts/collect_echoes.py --output .lore2art/source-cache/echoes
@@ -14,7 +16,7 @@ python skills/lore2art/scripts/collect_echoes.py --output .lore2art/source-cache
 
 它保留名录、详情缓存、原图尺寸与失败清单，支持续跑；这是采集工作目录，不能直接当作已经筛选清理好的交付库。采集完成不等于全图视觉核验完成。该版技能安装包为 [dist/lore2art-skill-V1-GUI.zip](dist/lore2art-skill-V1-GUI.zip)。
 
-V11按生成项目隔离来源和主库/基础库选择；历史来源默认隐藏，旧配方跨项目使用会被拒绝。大ZIP图标卡片、同套Phosphor线性按钮、实心收藏与浮起让位拖拽支持本地持久化。画师按规范ID/别名去重，面部资料分五官、骨相、上色方法、光影四项并随包导出。智能体在查阅/生成前通过`reference-plan`读取UI选择，生图后登记真实输入/输出；“添加源”可快速收录项目历史临时库。详见[项目与生产记录](skills/lore2art/references/project-production.md)。UI不会自动监听宿主生图调用、唤醒空闲代理或更改已提交生图。
+第十一次迭代按生成项目隔离来源和主库/基础库选择；历史来源默认隐藏，旧配方跨项目使用会被拒绝。大ZIP图标卡片、同套Phosphor线性按钮、实心收藏与浮起让位拖拽支持本地持久化。画师按规范ID/别名去重，面部资料分五官、骨相、上色方法、光影四项并随包导出。智能体在查阅/生成前通过`reference-plan`读取UI选择，生图后登记真实输入/输出；“添加源”可快速收录项目历史临时库。详见[项目与生产记录](skills/lore2art/references/project-production.md)。UI不会自动监听宿主生图调用、唤醒空闲代理或更改已提交生图。
 
 当前方法默认主要角色库足够即先匹配，明确要求全员时才扩展名录；新增文字/图片源独立优先级与UI排序，以及逐人匹配、分维度权重和画风重构的生成前检查。执行见 [自动匹配与画风重构](skills/lore2art/references/matching-and-style.md)。
 
@@ -28,7 +30,9 @@ V6按真实页签筛选万象物语一阶/三阶，并明确区分完整建库�
 
 ## Codex 插件
 
-下载 [Lore2Art 插件 v0.9.0](dist/lore2art-plugin-v0.9.0.zip)。插件包含 Lore2Art 技能和本地资料库工具。解压后可将其中的 `lore2art` 文件夹加入 [Codex 本地插件市场](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually)。启动资料库面板需要本机 Python 3.10+，可按包内 `skills/lore2art/LOCAL-START.md` 操作。新建本地资料库时，面板会自动显示「明日方舟：终末地」和「攻壳机动队 SAC_2045」两个内置案例。已有资料包也可以从面板导入。
+下载 [Lore2Art 插件 v0.9.0](dist/lore2art-plugin-v0.9.0.zip)。插件包含 Lore2Art 技能和本地资料库工具。解压后可将其中的 `lore2art` 文件夹加入 [Codex 本地插件市场](https://developers.openai.com/plugins/build/plugins#install-a-local-plugin-manually)。启动资料库面板需要本机 Python 3.10+，可按包内 `skills/lore2art/LOCAL-START.md` 操作。安装后首次启动本地资料库面板时，新建和已有的资料库都会自动显示「明日方舟：终末地」和「攻壳机动队 SAC_2045」两个内置案例。已有资料包也可以从面板导入。
+
+另外提供 [仅案例 ZIP](dist/lore2art-examples-v0.9.0.zip) 和 [纯插件 ZIP](dist/lore2art-plugin-v0.9.0-pure.zip)。仅案例 ZIP 解压后得到两个资料包，在 Lore2Art 面板里分别选择「导入 ZIP」。纯插件 ZIP 用于安装技能和面板，适合自行导入资料。
 
 在仓库根目录运行 `python scripts/export-plugin.py` 可重新导出。
 
@@ -162,3 +166,12 @@ python skills/lore2art/scripts/collect_web.py --db .lore2art/library.sqlite page
 格式示例与旧包转换规则见 [资料包规范](skills/lore2art/references/pack-format.md)。规范只约定索引、路径和溯源；作品字段保留差异。网络采集仍取决于你的网络与站点的公开访问规则，浏览器可访问不保证自动采集可用。
 
 独立下载包可直接在解压后的 `lore2art` 目录运行 `python start-ui.py`；不依赖 Claude Code 安装。详细说明见 [本地启动](skills/lore2art/LOCAL-START.md)。
+
+
+## 许可证
+
+Lore2Art 的原创代码、技能说明和项目文档采用 [MIT License](LICENSE)。此许可范围也适用于安装包中对应的原创内容。
+
+- Lore2Art 品牌素材，包括 GeekVer 标识和插件图标，保留权利。
+- 终末地和攻壳机动队 SAC_2045 案例中的第三方图片及其他第三方内容遵循各自的权利和许可。来源见案例索引。MIT 不授予这些内容的再分发权。
+- 第三方 Phosphor 图标遵循其[随附许可证](skills/lore2art/scripts/icons/LICENSE.txt)。

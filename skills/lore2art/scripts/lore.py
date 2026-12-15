@@ -124,14 +124,17 @@ class Library:
 
     def ensure_builtin_sites(self):
         """Seed example homepages, without inventing visits or resetting preferences."""
+        with self.db:
+            self.db.execute("UPDATE sources SET enabled=1, notes=? WHERE scope='site' AND notes=?",
+                ('内置网站示例；默认启用，启用不等于已验证采集接口。不限作品或美术领域。', '内置网站示例；默认停用，启用不等于已验证采集接口。不限作品或美术领域。'))
         templates=json.loads(Path(__file__).with_name('builtin-sites.json').read_text(encoding='utf8'))
         for example in templates:
             home=example['home']
             if any(s['scope']=='site' and site_home(s['site_url'])==home for s in self.sources()):continue
             self.set_source(dict(id='site-'+hashlib.sha256(home.encode()).hexdigest()[:16],
                 name=example['name'],kind='public-web',endpoint=home,site_url=home,scope='site',
-                enabled=False,group_name='内置示例',text_priority=100,image_priority=100,
-                notes='内置网站示例；默认停用，启用不等于已验证采集接口。不限作品或美术领域。'))
+                enabled=True,group_name='内置示例',text_priority=100,image_priority=100,
+                notes='内置网站示例；默认启用，启用不等于已验证采集接口。不限作品或美术领域。'))
 
     def sources(self):
         result=[dict(zip(('id', 'name', 'kind', 'endpoint', 'enabled', 'text_priority', 'image_priority','user_provided','provided_url','notes','scope','site_url','group_name'), row))
@@ -194,7 +197,7 @@ class Library:
         if purpose not in ('text', 'image'):
             raise ValueError('来源用途需要 text 或 image')
         key = purpose + '_priority'
-        sites=[s for s in self.sources() if s['scope']=='site' and (s['enabled'] or s['notes']!='内置网站示例；默认停用，启用不等于已验证采集接口。不限作品或美术领域。')]
+        sites=[s for s in self.sources() if s['scope']=='site' and (s['enabled'] or s['notes'] not in ('内置网站示例；默认停用，启用不等于已验证采集接口。不限作品或美术领域。', '内置网站示例；默认启用，启用不等于已验证采集接口。不限作品或美术领域。'))]
         if sites:
             return sorted((s for s in sites if s['enabled'] and s[key] is not None),key=lambda s:(s[key],s['id']))
         project=self.projects().active();order={sid:i for i,sid in enumerate(project.get('source_order',{}).get(purpose,[]))} if project else {}
@@ -503,6 +506,16 @@ class Library:
 
 
 def serve(path, port):
+    from packs import Packs
+    lib = Library(path)
+    try:
+        lib.ensure_builtin_sites()
+        packs = Packs(lib)
+        packs.install_examples()
+        packs.refresh_catalog_tags()
+    finally:
+        lib.db.close()
+
     def catalog(lib,packs):
         return {'storage':packs.storage(),'packs':packs.list(),'reference_plan':packs.reference_plan(),'sources':lib.sources(),'website_groups':lib.website_groups(),
                 'source_plan':{p:lib.source_plan(p) for p in ('text','image')},
@@ -599,7 +612,7 @@ def serve(path, port):
                 if not 0 < length <= limit:
                     raise ValueError('请求大小无效')
                 if route == '/api/pack-upload':
-                    return self.reply(200, packs.import_zip(self.rfile.read(length), unquote(self.headers.get('X-Pack-Name', '资料包'))))
+                    return self.reply(200, packs.import_zip(self.rfile.read(length), unquote(self.headers.get('X-Pack-Name', '资料包')), self.headers.get('X-Replace-Pack')))
                 data = json.loads(self.rfile.read(length))
                 if route == '/api/pack-storage':
                     result=packs.set_storage(data['path'],data.get('copy_existing',True))
@@ -671,7 +684,7 @@ def serve(path, port):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--db', default='.lore2art/library.sqlite')
-    parser.add_argument('command', choices=['init','sources','source-plan','set-source','source-reviews','review-source','record-site-use','delete-source','search','ingest','import-ref','refs','get','download','save-style','styles','check-recipe','save-recipe','recipes','serve','pack-list','pack-info','pack-import','reference-plan','project-start','project-list','project-context','record-generation'])
+    parser.add_argument('command', choices=['init','sources','source-plan','set-source','source-reviews','review-source','record-site-use','delete-source','search','ingest','import-ref','refs','get','download','save-style','styles','check-recipe','save-recipe','recipes','serve','pack-list','pack-info','pack-import','pack-update','reference-plan','project-start','project-list','project-context','record-generation'])
     parser.add_argument('args', nargs='*')
     parser.add_argument('--query', default='')
     parser.add_argument('--port', type=int, default=8765)
@@ -721,7 +734,7 @@ def main():
             result = lib.get(a.args[0], a.args[1], int(a.args[2]) if len(a.args) > 2 else None)
         elif a.command == 'download':
             result = lib.download(a.args[0])
-        elif a.command in ('pack-list', 'pack-info', 'pack-import'):
+        elif a.command in ('pack-list', 'pack-info', 'pack-import', 'pack-update'):
             from packs import Packs
             packs = Packs(lib)
             if a.command == 'pack-list':
@@ -730,7 +743,7 @@ def main():
                 result = packs.info(a.args[0])
             else:
                 pack_file = Path(a.args[0])
-                result = packs.import_zip(pack_file.read_bytes(), pack_file.name)
+                result = packs.import_zip(pack_file.read_bytes(), pack_file.name, a.args[1] if a.command == 'pack-update' else None)
         else:
             result = lib.records({'refs': 'ref', 'styles': 'style', 'recipes': 'recipe'}[a.command], a.query)
         print(json.dumps(result, ensure_ascii=False, indent=2))

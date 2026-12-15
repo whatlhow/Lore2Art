@@ -11,6 +11,7 @@ class ProjectTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
         self.lib=Library(self.root/'library.sqlite');self.lib.init();self.packs=Packs(self.lib)
+        self.lib.set_websites_enabled([s['id'] for s in self.lib.sources() if s['group_name']=='内置示例'], False)
         self.lib.set_source({'id':'old-jojo','name':'旧JOJO来源','kind':'manual','enabled':True})
 
     def tearDown(self):self.lib.db.close();self.tmp.cleanup()

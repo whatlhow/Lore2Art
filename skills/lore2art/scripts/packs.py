@@ -8,11 +8,12 @@ from pathlib import Path, PurePosixPath
 import re
 import sqlite3
 import stat
+import tempfile
 import shutil
 import zipfile
 from datetime import datetime, timezone
 from artists import Artists
-from pack_tags import analyze as analyze_tags, normalize as normalize_tags
+from pack_tags import VERSION as TAG_VERSION, analyze as analyze_tags, normalize as normalize_tags
 
 MAX_UPLOAD = 1024 * 1024 * 1024
 MAX_EXPANDED = 2048 * 1024 * 1024
@@ -301,11 +302,41 @@ class Packs:
             if changed:self.lib.projects().save(project)
         return {'removed': pid, 'original_retained': not delete_files}
 
-    def import_zip(self, data, name):
+    def refresh_catalog_tags(self):
+        for pid, summary in self.db.execute('SELECT id,summary FROM packs').fetchall():
+            classification = json.loads(summary).get('classification', {})
+            if classification.get('version') != TAG_VERSION and self.archive_path(pid).is_file():
+                try:
+                    self.reclassify(pid, force=True)
+                except (OSError, zipfile.BadZipFile):
+                    continue
+
+    def install_examples(self):
+        examples = Path(__file__).with_name('examples')
+        if not examples.is_dir():
+            return
+        self.db.execute('CREATE TABLE IF NOT EXISTS installed_examples (name TEXT PRIMARY KEY)')
+        for folder in sorted(examples.iterdir()):
+            if not (folder / 'lore2art-catalog.json').is_file():
+                continue
+            if self.db.execute('SELECT 1 FROM installed_examples WHERE name=?', (folder.name,)).fetchone():
+                continue
+            archive_data = io.BytesIO()
+            with zipfile.ZipFile(archive_data, 'w') as archive:
+                for path in sorted(folder.rglob('*')):
+                    if path.is_file():
+                        member = zipfile.ZipInfo(path.relative_to(folder).as_posix())
+                        archive.writestr(member, path.read_bytes())
+            self.import_zip(archive_data.getvalue(), folder.name + '.zip')
+            self.db.execute('INSERT OR IGNORE INTO installed_examples VALUES (?)', (folder.name,))
+            self.db.commit()
+
+
+    def import_zip(self, data, name, replace_id=None):
         if not 0 < len(data) <= MAX_UPLOAD:
             raise ValueError('ZIP 大小需在 1 字节到 1 GiB 之间')
         pid = 'PACK-' + hashlib.sha256(data).hexdigest()
-        if self.db.execute('SELECT 1 FROM packs WHERE id=?', (pid,)).fetchone():
+        if replace_id is None and self.db.execute('SELECT 1 FROM packs WHERE id=?', (pid,)).fetchone():
             self.reclassify(pid)
             self.register_sites(pid)
             return dict(self.info(pid), duplicate=True)
@@ -369,6 +400,32 @@ class Packs:
                        'file_count': len([i for i in infos if not i.is_dir()]), 'size_bytes': len(data),
                        'warnings': warnings, 'prefix': prefix, 'original_name': str(name)[:200],
                        'source_ids': sorted({str(r.get('source_id', 'unknown')) for r in refs})}
+            if replace_id is not None:
+                if not indexed:
+                    raise ValueError('更新包必须包含有效的图文索引')
+                existing = self.info(replace_id)
+                summary['original_name'] = existing['original_name']
+                summary['classification'] = analyze_tags(z, refs, prefix, existing['name'])
+        if replace_id is not None:
+            archive = self.archive_path(replace_id)
+            with tempfile.TemporaryDirectory(dir=archive.parent) as staging:
+                replacement = Path(staging) / 'new.zip'
+                backup = Path(staging) / 'old.zip'
+                replacement.write_bytes(data)
+                with self.db:
+                    self.db.execute('BEGIN IMMEDIATE')
+                    shutil.copyfile(archive, backup)
+                    try:
+                        self.db.execute('UPDATE packs SET summary=?,index_json=? WHERE id=?',
+                            (json.dumps(summary, ensure_ascii=False), json.dumps(refs, ensure_ascii=False), replace_id))
+                        os.replace(replacement, archive)
+                        self.db.commit()
+                    except Exception:
+                        if not replacement.exists():
+                            os.replace(backup, archive)
+                        raise
+            self.register_sites(replace_id)
+            return self.info(replace_id)
         self.root.mkdir(parents=True, exist_ok=True)
         folder = self.root / pid
         folder.mkdir(exist_ok=True)

@@ -8,8 +8,8 @@
   "requires_local_executor": true,
   "interface": {
     "displayName": "Lore2Art",
-    "shortDescription": "角色参考库与画风迁移工作流",
-    "longDescription": "整理角色设定与参考图，建立可复用的图文资料库。按角色需求筛选参考，为五官、服装和姿态制定参考计划。附带终末地和攻壳机动队 SAC_2045 两套案例，资料库面板在本机运行。",
+    "shortDescription": "本地美术参考面板 · 资料库管理与画风迁移",
+    "longDescription": "整理角色设定与参考图，建立可复用的图文资料库。按角色需求筛选参考，为五官、服装和姿态制定参考计划。在对话中说「打开 Lore2Art 面板」，即可在本机浏览器管理资料包、百科源和项目引用库。完整版内置终末地和攻壳机动队 SAC_2045 两套案例。",
     "developerName": "whatlhow",
     "category": "Design",
     "capabilities": [],

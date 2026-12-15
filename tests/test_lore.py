@@ -16,6 +16,7 @@ class LibraryTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.lib = lore.Library(Path(self.tmp.name) / 'db.sqlite')
         self.lib.init()
+        self.lib.set_websites_enabled([s['id'] for s in self.lib.sources() if s['group_name']=='内置示例'], False)
         self.ref = self.lib.save('ref', {'id': 'REF-demo', 'source_id': 'manual',
                                         'title': '白熊副船长', 'text': '沉稳可靠', 'images': []})
 

@@ -1,13 +1,14 @@
 """Evidence-based catalog tags. Counts are statistics, not taxonomy."""
+import io
 import json
 import re
 import struct
 import zlib
 
-VERSION = 1
-FORMATS = {'PNG', 'JPG', 'WebP', 'GIF', 'Alpha'}
+VERSION = 2
+FORMATS = {'PNG', 'JPG', 'WebP', 'GIF', 'Alpha', '有透明图', '无透明图', '透明性待核'}
 ALIASES = {'角色': '角色库', '人物库': '角色库', '人物资料库': '角色库',
-           '角色资料库': '角色库', '角色图文库': '角色库', 'JPEG': 'JPG', 'WEBP': 'WebP'}
+           '角色资料库': '角色库', '角色图文库': '角色库', 'JPEG': 'JPG', 'WEBP': 'WebP', '名录待核验': '名录待核', '名录待验证': '名录待核', '全角色名录待核': '名录待核'}
 WORKS = [
     ('万象物语', ('万象物语', 'sdorica'), '二游'),
     ('崩坏：星穹铁道', ('星穹铁道',), '二游'),
@@ -20,13 +21,26 @@ WORKS = [
 ]
 
 
+def decoded_transparency(raw):
+    try:
+        from PIL import Image, ImageSequence
+    except ImportError:
+        return None
+    try:
+        with Image.open(io.BytesIO(raw)) as image:
+            return any(frame.convert('RGBA').getchannel('A').getextrema()[0] < 255
+                       for frame in ImageSequence.Iterator(image))
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return None
+
+
 def image_properties(raw):
     result = dict(format=None, has_alpha_channel=False, transparency=None)
     if raw.startswith(b'\xff\xd8\xff'):
         return dict(result, format='JPG', transparency=False)
     if raw[:6] in (b'GIF87a', b'GIF89a'):
         alpha = bool(re.search(b'\x21\xf9\x04[\x01\x03\x05\x07\x09\x0b\x0d\x0f]', raw))
-        return dict(result, format='GIF', has_alpha_channel=alpha, transparency=alpha)
+        return dict(result, format='GIF', has_alpha_channel=alpha, transparency=decoded_transparency(raw) if alpha else False)
     if raw[:4] == b'RIFF' and raw[8:12] == b'WEBP':
         alpha = False
         pos = 12
@@ -37,8 +51,7 @@ def image_properties(raw):
             if kind == b'ALPH': alpha = True
             if kind == b'VP8L' and len(data) >= 5: alpha |= bool(int.from_bytes(data[1:5], 'little') & (1 << 28))
             pos += 8+size+(size & 1)
-        return dict(result, format='WebP', has_alpha_channel=alpha, transparency=alpha,
-                    alpha_evidence='WebP容器透明标记，非逐像素分析')
+        return dict(result, format='WebP', has_alpha_channel=alpha, transparency=decoded_transparency(raw) if alpha else False)
     if not raw.startswith(b'\x89PNG\r\n\x1a\n'):
         return result
     result['format'] = 'PNG'
@@ -54,7 +67,7 @@ def image_properties(raw):
     result['has_alpha_channel'] = color in (4,6) or b'tRNS' in chunks
     if not result['has_alpha_channel']: return dict(result, transparency=False)
     if b'tRNS' in chunks:
-        return dict(result, transparency=True, alpha_evidence='PNG tRNS声明透明色/调色板')
+        return dict(result, transparency=decoded_transparency(raw))
     if depth not in (8,16): return result
     channels = 4 if color == 6 else 2
     sample = depth//8; pixel = channels*sample; alpha_offset = (channels-1)*sample
@@ -110,7 +123,7 @@ def analyze(archive, refs, prefix, name):
             except KeyError: unknown+=1;continue
             inspected.append(dict(package_path=path,**properties))
             if properties['format']:formats.add(properties['format'])
-            else:unknown+=1
+            if properties['transparency'] is None:unknown+=1
             channels+=bool(properties['has_alpha_channel']);alpha+=properties['transparency'] is True
     work,kind='',''
     text=(str(manifest.get('work',''))+' '+name).lower()
@@ -135,7 +148,7 @@ def analyze(archive, refs, prefix, name):
     return dict(version=VERSION,work=work,work_type=kind,content_kind='临时选图' if temporary else '角色库' if refs else '',
                 roster_complete=complete,scope=scope,coverage_evidence=evidence,
                 image_properties=dict(formats=sorted(formats),images=len(seen),alpha_images=alpha,channel_images=channels,unknown=unknown,
-                    files=inspected,alpha_definition='Alpha表示含非不透明PNG像素或源文件声明透明；全不透明RGBA不加标签。WebP/GIF按格式透明标记判断。'))
+                    files=inspected,alpha_definition='有透明图表示已检测到非全不透明像素；无法解码时记为待核。'))
 
 
 def normalize(tags, classification=None):
@@ -143,7 +156,7 @@ def normalize(tags, classification=None):
     for tag in tags:
         if not isinstance(tag,str): continue
         tag=ALIASES.get(tag.strip(),tag.strip())
-        if not tag or re.fullmatch(r'\d+\s*(条目|条|个角色)',tag): continue
+        if not tag or tag in FORMATS or re.fullmatch(r'\d+\s*(条目|条|个角色)',tag): continue
         if c.get('work_type') and tag in ('二游','单机游戏','动画','漫画'):continue
         if c and (tag in FORMATS or tag in ('全角色名录','名录待核') or tag.startswith('范围：')):continue
         for title,aliases,_ in WORKS:
@@ -154,7 +167,9 @@ def normalize(tags, classification=None):
     elif c.get('content_kind')=='角色库':generated+=['名录待核']
     if c.get('content_kind')=='临时选图':result=[t for t in result if t!='角色库']
     image=c.get('image_properties',{})
-    generated+=image.get('formats',[])
-    if image.get('alpha_images',0):generated+=['Alpha']
+    if image.get('alpha_images',0) and c.get('version') == VERSION:
+        generated.append('有透明图')
+    elif image.get('images',0):
+        generated.append('透明性待核' if image.get('unknown',0) or c.get('version') != VERSION else '无透明图')
     # Work/category are easy to find; user style/artist labels retain their order.
     return list(dict.fromkeys(t for t in generated+result if t))

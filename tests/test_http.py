@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import queue
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,12 @@ class HttpTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             db = str(Path(tmp) / 'library.sqlite')
             subprocess.run([sys.executable, str(SCRIPT), '--db', db, 'init'], check=True, capture_output=True)
+            conn = sqlite3.connect(db)
+            try:
+                with conn:
+                    conn.execute("UPDATE sources SET enabled=0 WHERE group_name='内置示例'")
+            finally:
+                conn.close()
             proc = subprocess.Popen([sys.executable, str(SCRIPT), '--db', db, 'serve', '--port', '0'],
                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             try:

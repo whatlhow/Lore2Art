@@ -2,7 +2,7 @@ import json,struct,unittest,zlib
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'skills/lore2art/scripts'))
-from pack_tags import image_properties,normalize
+from pack_tags import VERSION,image_properties,normalize
 
 def chunk(kind,data):return len(data).to_bytes(4,'big')+kind+data+zlib.crc32(kind+data).to_bytes(4,'big')
 def png(depth=8,color=6,filter_kind=0,transparent=False,interlace=0):
@@ -39,7 +39,7 @@ class PackTagTests(unittest.TestCase):
        with self.subTest(depth=depth,color=color,filter=filt,interlace=interlace,transparent=transparent):
         r=image_properties(png(depth,color,filt,transparent,interlace));self.assertTrue(r['has_alpha_channel']);self.assertEqual(r['transparency'],transparent)
  def test_normalize_deduplicates_semantics_and_discards_counts(self):
-  c=dict(work='明日方舟：终末地',work_type='二游',content_kind='角色库',roster_complete=False,image_properties=dict(formats=['PNG'],alpha_images=0))
+  c=dict(version=VERSION,work='明日方舟：终末地',work_type='二游',content_kind='角色库',roster_complete=False,image_properties=dict(formats=['PNG'],alpha_images=0,images=1))
   tags=normalize(['角色','角色库','101条目','终末地','PNG','Alpha','全角色名录'],c)
-  self.assertEqual(tags,['明日方舟：终末地','二游','角色库','名录待核','PNG'])
+  self.assertEqual(tags,['明日方舟：终末地','二游','角色库','名录待核','无透明图'])
   self.assertEqual(normalize(tags,c),tags)

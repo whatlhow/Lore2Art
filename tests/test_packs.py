@@ -43,6 +43,23 @@ class PackTests(unittest.TestCase):
         self.assertEqual(self.packs.image(result['id'], 'REF-a', 0)[0], PNG)
         self.assertEqual(self.lib.records('ref'), [])  # no silent overwrite/merge
 
+    def test_replace_pack_preserves_identity_and_rejects_broken_update(self):
+        original = self.packs.import_zip(dataset(), '原包.zip')
+        pid = original['id']
+        self.packs.update(pid, '自定义名称', ['名录待核验'])
+        self.packs.set_favorite(pid, True)
+        updated = self.packs.import_zip(dataset('更新/'), '更新.zip', pid)
+        self.assertEqual(len(self.packs.list()), 1)
+        self.assertEqual((updated['id'], updated['name'], updated['original_name']),
+                         (pid, '自定义名称', '原包.zip'))
+        self.assertTrue(updated['favorite'])
+        self.assertEqual(updated['tags'].count('名录待核'), 1)
+        self.assertEqual(updated['prefix'], '更新/')
+        with self.assertRaises(ValueError):
+            self.packs.import_zip(dataset(sha='bad'), '损坏.zip', pid)
+        self.assertEqual(self.packs.info(pid)['prefix'], '更新/')
+        self.assertEqual(self.packs.image(pid, 'REF-a', 0)[0], PNG)
+
     def test_duplicate_preserves_tags_and_export_reimports_tags(self):
         data = dataset()
         result = self.packs.import_zip(data, '原包')
@@ -50,10 +67,10 @@ class PackTests(unittest.TestCase):
         duplicate = self.packs.import_zip(data, '另一个文件名')
         self.assertTrue(duplicate['duplicate'])
         self.assertEqual(duplicate['name'], '自定义名称')
-        self.assertEqual(duplicate['tags'], ['角色库', '名录待核', 'PNG', 'JOJO'])
+        self.assertEqual(duplicate['tags'], ['角色库', '名录待核', '无透明图', 'JOJO'])
         copied = self.packs.import_zip(self.packs.export(result['id']), '导出.zip')
         self.assertEqual(copied['name'], '自定义名称')
-        self.assertEqual(copied['tags'], ['角色库', '名录待核', 'PNG', 'JOJO'])
+        self.assertEqual(copied['tags'], ['角色库', '名录待核', '无透明图', 'JOJO'])
 
     def test_folder_import_works_with_unknown_legacy_layout_and_deduplicates(self):
         files = [{'path': '旧作品/角色.png', 'data': base64.b64encode(PNG).decode()},
