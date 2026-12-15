@@ -23,7 +23,7 @@ MAX_FOLDER_BYTES = 256 * 1024 * 1024
 def safe_member(name):
     p = PurePosixPath(name)
     if not name or '\\' in name or '\x00' in name or p.is_absolute() or '..' in p.parts or ':' in p.parts[0]:
-        raise ValueError('资料包中含不安全的相对路径')
+        raise ValueError('资料库中含不安全的相对路径')
     return str(p)
 
 
@@ -59,7 +59,7 @@ class Packs:
 
     def reclassify(self,pid,force=False):
         row=self.db.execute('SELECT name,tags,summary,index_json FROM packs WHERE id=?',(pid,)).fetchone()
-        if row is None:raise ValueError('资料包不存在')
+        if row is None:raise ValueError('资料库不存在')
         name,tags,summary,refs=row;tags=json.loads(tags);summary=json.loads(summary)
         if force or not summary.get('classification'):
             with zipfile.ZipFile(self.archive_path(pid)) as z:
@@ -73,7 +73,7 @@ class Packs:
 
     def archive_path(self,pid):
         row=self.db.execute('SELECT archive_path FROM packs WHERE id=?',(pid,)).fetchone()
-        if row is None:raise ValueError('资料包不存在')
+        if row is None:raise ValueError('资料库不存在')
         return Path(row[0]) if row[0] else self.root/pid/'original.zip'
 
     def set_storage(self,path,copy_existing=True):
@@ -87,7 +87,7 @@ class Packs:
         if copy_existing:
             for (pid,) in self.db.execute('SELECT id FROM packs').fetchall():
                 source=self.archive_path(pid)
-                if not source.is_file():raise ValueError('原资料包文件缺失：'+pid)
+                if not source.is_file():raise ValueError('原资料库文件缺失：'+pid)
                 destination=target/pid/'original.zip'
                 if source.resolve()==destination.resolve():continue
                 destination.parent.mkdir(parents=True,exist_ok=True)
@@ -143,7 +143,7 @@ class Packs:
     def set_selection(self,active_ids,ids,expected_revision,sync_project=True):
         for value in (active_ids,ids):
             if not isinstance(value,list) or len(value)>50 or any(not isinstance(pid,str) for pid in value) or len(set(value))!=len(value):
-                raise ValueError('资料库需为最多50个不同资料包ID组成的列表')
+                raise ValueError('资料库需为最多50个不同资料库ID组成的列表')
         if set(active_ids)&set(ids):raise ValueError('同一个库不能同时为当前库和基础库')
         if type(expected_revision) is not int:
             raise ValueError('需要当前基础库设置版本')
@@ -154,7 +154,7 @@ class Packs:
                 raise ValueError('基础库已在其他窗口修改，请刷新后重试')
             valid = {r[0] for r in self.db.execute('SELECT id FROM packs')}
             if any(pid not in valid for pid in [*ids,*active_ids]):
-                raise ValueError('基础库包含不存在或已移除的资料包')
+                raise ValueError('基础库包含不存在或已移除的资料库')
             if ids != json.loads(old) or active_ids != json.loads(old_active):
                 self.db.execute('UPDATE reference_policy SET revision=?,foundation_ids=?,active_ids=?,updated_at=? WHERE id=1',
                                 (revision+1,json.dumps(ids),json.dumps(active_ids),datetime.now(timezone.utc).isoformat()))
@@ -187,13 +187,13 @@ class Packs:
         with self.db:
             changed = self.db.execute('UPDATE packs SET favorite=? WHERE id=?', (int(favorite),pid))
             if not changed.rowcount:
-                raise ValueError('资料包不存在')
+                raise ValueError('资料库不存在')
         return self.info(pid)
 
     def info(self, pid):
         result = next((p for p in self.list() if p['id'] == pid), None)
         if result is None:
-            raise ValueError('资料包不存在')
+            raise ValueError('资料库不存在')
         row = self.db.execute('SELECT index_json FROM packs WHERE id=?', (pid,)).fetchone()
         tables=[]
         archive=self.archive_path(pid)
@@ -206,11 +206,11 @@ class Packs:
     def table(self, pid, member):
         pack=self.info(pid)
         if member not in {t['path'] for t in pack['tables']}:
-            raise ValueError('资料包中不存在该表格')
+            raise ValueError('资料库中不存在该表格')
         safe_member(member)
         with zipfile.ZipFile(self.archive_path(pid)) as z:
             if z.getinfo(member).file_size > 32*1024*1024:
-                raise ValueError('快速打开仅支持32 MiB以内的表格，请下载完整资料包')
+                raise ValueError('快速打开仅支持32 MiB以内的表格，请下载完整资料库')
             return z.read(member), PurePosixPath(member).name
 
     def open_table(self, pid, member):
@@ -259,7 +259,7 @@ class Packs:
     def update(self, pid, name, tags, face_profile=None):
         self.info(pid)
         if not isinstance(name, str) or not name.strip() or len(name) > 200:
-            raise ValueError('资料包名称需为 1–200 个字符')
+            raise ValueError('资料库名称需为 1–200 个字符')
         if not isinstance(tags, list) or len(tags) > 40 or any(not isinstance(t, str) or not t.strip() or len(t) > 80 for t in tags):
             raise ValueError('标签需为最多40个非空短文本')
         tags = normalize_tags(tags,self.info(pid).get('classification'))
@@ -281,10 +281,10 @@ class Packs:
             # Only remove this managed pack directory, never the storage root or
             # a user-supplied source archive outside the content-addressed folder.
             if not re.fullmatch(r'PACK-[0-9a-f]{64}',pid) or archive.name!='original.zip' or folder.name!=pid or folder.is_symlink() or archive.is_symlink():
-                raise ValueError('无法验证资料包文件目录，拒绝删除文件')
+                raise ValueError('无法验证资料库文件目录，拒绝删除文件')
             resolved=folder.resolve()
             if resolved.name!=pid or resolved.parent==resolved:
-                raise ValueError('无效的资料包删除路径')
+                raise ValueError('无效的资料库删除路径')
             if folder.exists():shutil.rmtree(resolved)
         with self.db:
             row = self.db.execute('SELECT revision,foundation_ids,active_ids FROM reference_policy WHERE id=1').fetchone()
@@ -343,12 +343,12 @@ class Packs:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             infos = z.infolist()
             if len(infos) > 5000 or sum(i.file_size for i in infos) > MAX_EXPANDED:
-                raise ValueError('资料包文件数或解压大小超过限制')
+                raise ValueError('资料库文件数或解压大小超过限制')
             names = set()
             for i in infos:
                 n = safe_member(i.filename)
                 if n in names:
-                    raise ValueError('资料包内有重复路径')
+                    raise ValueError('资料库内有重复路径')
                 names.add(n)
                 if i.flag_bits & 1 or stat.S_ISLNK(i.external_attr >> 16):
                     raise ValueError('不支持加密文件或符号链接')
@@ -361,10 +361,10 @@ class Packs:
                 manifest_name = prefix + 'manifest.json'
                 if manifest_name in z.namelist():
                     if z.getinfo(index).file_size > 8_000_000 or z.getinfo(manifest_name).file_size > 1_000_000:
-                        raise ValueError('资料包索引过大')
+                        raise ValueError('资料库索引过大')
                     manifest = json.loads(z.read(manifest_name))
                     if not isinstance(manifest, dict) or manifest.get('format_version') != 1:
-                        warnings.append('未知格式版本；作为原始资料包保留')
+                        warnings.append('未知格式版本；作为原始资料库保留')
                     else:
                         refs = json.loads(z.read(index))
                         if not isinstance(refs, list) or len(refs) > 5000:
@@ -430,7 +430,7 @@ class Packs:
         folder = self.root / pid
         folder.mkdir(exist_ok=True)
         (folder / 'original.zip').write_bytes(data)
-        display_name, tags = (str(name).strip() or '未命名资料包')[:200], []
+        display_name, tags = (str(name).strip() or '未命名资料库')[:200], []
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             if 'lore2art-catalog.json' in z.namelist() and z.getinfo('lore2art-catalog.json').file_size < 100_000:
                 catalog = json.loads(z.read('lore2art-catalog.json'))
@@ -450,7 +450,7 @@ class Packs:
                 for artist in artist_rows[:50]:
                     if isinstance(artist,dict):
                         link=next((x for x in links if isinstance(x,dict) and x.get('artist_id')==artist.get('id')),None)
-                        if link:self.artists.link(pid,artist,link.get('role','角色设计／主要原画'),link.get('scope','资料包主画风'))
+                        if link:self.artists.link(pid,artist,link.get('role','角色设计／主要原画'),link.get('scope','资料库主画风'))
         self.reclassify(pid)
         self.register_sites(pid)
         return self.info(pid)
@@ -481,7 +481,7 @@ class Packs:
         pack = self.info(pid)
         ref = next((r for r in pack['references'] if r['id'] == rid), None)
         if ref is None:
-            raise ValueError('资料包条目不存在')
+            raise ValueError('资料库条目不存在')
         path = ref['images'][index]['package_path']
         member = pack['prefix'] + safe_member(path)
         with zipfile.ZipFile(self.original(pid)) as z:

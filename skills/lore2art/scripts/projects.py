@@ -161,6 +161,6 @@ class Projects:
                     if path.is_file():z.write(path,path.relative_to(folder).as_posix())
         packs=Packs(self.lib);pack=packs.import_zip(archive.read_bytes(),archive.name)
         self.lib.set_source({'id':sid,'name':'临时库 · '+project['title'],'kind':'manual','endpoint':'','enabled':True,
-                             'notes':'来自生成项目历史。资料包ID：'+pack['id']+'。生成稿与原作参考分别标注，不能冒充完整原作库。'})
+                             'notes':'来自生成项目历史。资料库ID：'+pack['id']+'。生成稿与原作参考分别标注，不能冒充完整原作库。'})
         if self.active():self.set_source(sid,True)
         return pack

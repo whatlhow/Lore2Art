@@ -18,7 +18,7 @@ python scripts/lore.py --db <数据目录>/library.sqlite reference-plan
 {"id":"PRJ-new-character","title":"本轮角色","work":"指定作品","source_ids":[],"active_pack_ids":[],"foundation_pack_ids":[]}
 ```
 
-采集API拒绝当前项目未选来源。显式选中的本地资料包允许读取其索引条目，即使其来源不在本项目的联网来源列表；这不启用该来源的网络采集。生成前重新读取项目和reference-plan，ready配方固定其快照；跨项目不能沿用旧引用。
+采集API拒绝当前项目未选来源。显式选中的本地资料库允许读取其索引条目，即使其来源不在本项目的联网来源列表；这不启用该来源的网络采集。生成前重新读取项目和reference-plan，ready配方固定其快照；跨项目不能沿用旧引用。
 
 ## 生图后登记
 

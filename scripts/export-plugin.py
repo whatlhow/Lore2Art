@@ -8,7 +8,14 @@ manifest_path = Path(".codex-plugin/plugin.json")
 manifest = json.loads((root / manifest_path).read_text(encoding="utf-8"))
 icon_paths = {Path(manifest["interface"][key]) for key in ("logo", "composerIcon")}
 skill = root / "skills/lore2art"
-files = {Path("LICENSE"), manifest_path, *icon_paths}
+files = {
+    Path("LICENSE"),
+    Path("启动Lore2Art.bat"),
+    Path("停止Lore2Art.bat"),
+    Path("scripts/stop-lore2art.ps1"),
+    manifest_path,
+    *icon_paths,
+}
 for directory in ("references", "scripts"):
     files.update(
         path.relative_to(root)

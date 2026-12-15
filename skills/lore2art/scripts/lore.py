@@ -612,7 +612,7 @@ def serve(path, port):
                 if not 0 < length <= limit:
                     raise ValueError('请求大小无效')
                 if route == '/api/pack-upload':
-                    return self.reply(200, packs.import_zip(self.rfile.read(length), unquote(self.headers.get('X-Pack-Name', '资料包')), self.headers.get('X-Replace-Pack')))
+                    return self.reply(200, packs.import_zip(self.rfile.read(length), unquote(self.headers.get('X-Pack-Name', '资料库')), self.headers.get('X-Replace-Pack')))
                 data = json.loads(self.rfile.read(length))
                 if route == '/api/pack-storage':
                     result=packs.set_storage(data['path'],data.get('copy_existing',True))
@@ -654,7 +654,7 @@ def serve(path, port):
                 elif route == '/api/ingest':
                     result = lib.ingest(data['source_id'], data['title'])
                 elif route == '/api/pack-folder':
-                    result = packs.import_folder(data['files'], data.get('name', '文件夹资料包'))
+                    result = packs.import_folder(data['files'], data.get('name', '文件夹资料库'))
                 elif route == '/api/pack-edit':
                     result = packs.update(data['id'],data['name'],data.get('tags',[]),data.get('face_profile'))
                 elif route == '/api/pack-favorite':

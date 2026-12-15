@@ -51,7 +51,7 @@ class Artists:
             for key in keys:self.db.execute('INSERT OR IGNORE INTO artist_aliases VALUES(?,?)',(key,canonical))
         return body
 
-    def link(self,pid,artist,role='角色设计／主要原画',scope='资料包主画风；逐图署名另行核实'):
+    def link(self,pid,artist,role='角色设计／主要原画',scope='资料库主画风；逐图署名另行核实'):
         if not isinstance(role,str) or not isinstance(scope,str) or len(role)>300 or len(scope)>1000:
             raise ValueError('画师职责/署名范围格式无效')
         body=self.put(artist)
